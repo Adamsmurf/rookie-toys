@@ -43,6 +43,23 @@ npm run dev     # http://localhost:3000
 
 ## Adding a toy entry
 
+Fast path — `npm run add` (prompts for anything you leave out, appends a
+valid entry, blocks duplicate slugs):
+
+```bash
+npm run add -- --character "Skeletor" --franchise "Masters of the Universe" \
+  --toyLine "MOTU (Mattel)" --manufacturer "Mattel" --year 1982 --region US \
+  --blurb "Mattel launched MOTU in 1982; Skeletor shipped with wave 1." \
+  --evidence "Masters of the Universe — Wikipedia=https://en.wikipedia.org/wiki/Masters_of_the_Universe" \
+  --deploy
+```
+
+Other flags: `--slug`, `--status`, `--notes`, `--image`,
+`--related "slug1,slug2"`. Drop the `--deploy` flag to just append locally
+(check localhost:3210, commit and push yourself).
+
+Manual path (worth doing once to learn the schema):
+
 1. Open `data/toys.ts`, copy an entry, fill in the fields.
 2. `npm run dev` to check it — card appears in the grid automatically,
    detail page is generated from the slug.
