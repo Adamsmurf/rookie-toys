@@ -1,6 +1,9 @@
 {
   "name": "frc",
   "private": true,
+  "engines": {
+    "node": ">=20.11"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
