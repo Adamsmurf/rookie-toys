@@ -1,0 +1,20 @@
+# Slab photos: status after the 2 December 2026 run.
+#
+# Done: 76 entries now use the grader's own scan (73 PSA, 3 CGC).
+#
+# Newer slabs found 2 Dec 2026 for 15 of the 16 old certs below, via PSA's
+# sales data (getSalesBySpecId carries certNumber); each also has PSA's
+# reference scan as its second photo. Still none: doctorwho-1965-dalek.
+#
+# Were: no photo at PSA (slabs graded before PSA began photographing them):
+# 28976740 23058012 22159653 03628433 16119457 15004156 02092679 178975106
+# 66147061 81513675 40792473 66120930 56486086 43508377 61095435 66119864
+#
+# Wrong cert on file, removed (the cert is a different card):
+# human-torch-1967-phila (158018435 is a 2024 Bowman's Best Mike Trout)
+# sub-mariner-1967-phila (158018447 is an English Glaceon VMAX)
+# jabba-1983-topps (171272617 is a Japanese Glaceon VMAX)
+# Read the real cert off each slab's label and re-run.
+#
+# Not attempted: BGS and SGC (one entry each); entries showing a slab with no
+# exampleCert recorded (read the cert off the label first).

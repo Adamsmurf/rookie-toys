@@ -1,26 +1,27 @@
-# dependencies
-/node_modules
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+node_modules/
+dist/
 .DS_Store
-*.pem
+*.log
+.card-originals/
+.image-originals/
+scripts/images/autocrop
+scripts/images/croprect
+scripts/images/inspect
+scripts/images/grid
 
-# debug
-npm-debug.log*
+# Impeccable local caches (config.json is committed; caches are not)
+.impeccable/hook.cache.json
+.impeccable/critique/
+.impeccable/live/
+.psa-token
 
-# env files
-.env*
+# Correction submissions: personal data (names, emails), never committed
+.corrections/
+.audit/
+Accuracy-audit-results.xlsx
+Post-cereal-postcards.jpg
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Generated from card-details.json by apps/web/scripts/split-details.mjs
+apps/web/public/card-data/
+apps/web/src/data/detail-stats.json
+frc-starter/

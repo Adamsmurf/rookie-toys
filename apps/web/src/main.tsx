@@ -1,0 +1,70 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createRouter, RouterProvider } from '@tanstack/react-router'
+import './index.css'
+import './eggs.css'
+import { routeTree } from './routeTree.gen'
+
+const router = createRouter({
+  routeTree,
+  basepath: import.meta.env.BASE_URL,
+  /* The pages arrive already rendered, so say so.
+  
+     Without this the router's <Matches> wraps itself in a <Suspense> on the
+     client and renders a plain fragment on the server, which is a structural
+     difference React cannot reconcile: it reported a mismatch and rebuilt
+     every page from scratch, throwing away the markup this whole pipeline
+     exists to produce. With it, both sides render the fragment. */
+  ssr: {},
+  /**
+   * The gallery is 24,000px tall, so where a reader was in it is most of
+   * where they were. Without this the browser's own restoration does not
+   * apply — the router owns the navigation — and the scroll position simply
+   * persisted: opening a card from halfway down the grid landed halfway down
+   * the card page, and coming back landed wherever the card page had been.
+   *
+   * A new navigation now starts at the top and back returns to the pixel the
+   * reader left, which is also what makes the gallery's URL state useful.
+   */
+  scrollRestoration: true,
+  // Jumping is right for a restore: the reader is going back to where they
+  // already were, not being shown a journey. prefers-reduced-motion aside,
+  // smooth-scrolling 20,000px takes seconds.
+  scrollRestorationBehavior: 'instant',
+})
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router
+  }
+}
+
+const root = document.getElementById('root')!
+const app = (
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>
+)
+
+/* The pages are rendered to HTML at build time by entry-server.tsx, so there
+   is already markup here to adopt. Hydrating keeps it; creating a root would
+   throw it away and rebuild the page from nothing, which is the flash of
+   empty screen this was meant to remove. The branch exists because `vite
+   dev` serves the bare shell, where there is nothing to hydrate. */
+if (root.hasChildNodes()) {
+  /* Render over the prerendered markup rather than adopting it.
+  
+     hydrateRoot belongs here and cannot be used yet: the router renders a
+     different tree on the server than in the browser, down to a module that
+     reports which side it is on, so React finds a mismatch, reports it and
+     rebuilds the page anyway. Doing that deliberately costs exactly the same
+     work and does not throw. vite.ssg.config.ts has the detail.
+     
+     What the prerendered HTML is for is unaffected: it is what a crawler
+     reads and what a reader without JavaScript gets, and it is on screen
+     before this runs. */
+  root.replaceChildren()
+  createRoot(root).render(app)
+} else {
+  createRoot(root).render(app)
+}

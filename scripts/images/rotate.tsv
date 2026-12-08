@@ -1,0 +1,25 @@
+# Cards that are portrait but were photographed lying on their side.
+#
+# reprocess.sh used to rotate every card wider than it is tall. That was
+# wrong for genuinely landscape cards (77 of them ended up sideways), so the
+# rule was removed, and removing it was wrong for these: portrait cards whose
+# photograph happens to be landscape. The old rule fixed them by accident.
+#
+# Now it is a decision per file, not a guess from the shape. Degrees
+# clockwise, as sips takes them.
+#
+# 1966 Donruss Marvel Super Heroes. Portrait cards: the set line runs along
+# the bottom edge. Only the artwork is printed sideways.
+# 1966 Topps Comic Book Foldees. Portrait strips; the middle figure is the
+# part printed sideways on some.
+# 1940 Gum, Inc. Superman #1. A landscape card in a portrait PSA slab,
+# photographed with the slab on its side, so the label ran top to bottom.
+# The slab stands up; the card lies in it the way PSA holds it.
+# Landscape cards, turned upright so they fill the 5:7 tile
+# a quarter turn clockwise: the way PSA holds a landscape card in its
+# slab, top edge to the right. Found by node scripts/audit.js. Slabs
+# photographed on their side turn whichever way puts the label at the top
+# (-90 below). Not here, though flagged by shape: Star Trek and Fortnite
+# (upright slabs on a wide background), the Gorenger strip of four portrait
+# cards, the round Luigi menko and Padme (an upright card lying at an angle).
+# Bandai Carddass Anime Collection movie scenes (Gen II first cards), landscape

@@ -1,4 +1,0 @@
-Drop sourced images here. Each toy entry in data/toys.ts references a file by
-name, e.g. image: "/images/optimus-prime-hasbro-1984.jpg" — add the file and
-the card picks it up automatically. Entries without an image render a styled
-placeholder.

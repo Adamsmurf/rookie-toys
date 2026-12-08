@@ -1,0 +1,15 @@
+# Manual crop rectangles, as fractions of the original: x y w h.
+#
+# autocrop refuses rather than guesses, which is right — a bad crop is worse
+# than no crop. But it refuses most often on exactly the photographs that
+# need it: a card lying on carpet, wood or a bedspread, or a slab shot
+# against a decorative eBay backdrop. Those left the card floating in a
+# corner of a 5:7 tile, and because the photo frame was square or landscape
+# the rotate step never fired either, so the card sat sideways in the grid.
+#
+# An entry here replaces autocrop for that one file. Everything after the
+# crop — the landscape rotate, the fit, the pad, the thumbnail — is
+# unchanged, so a genuinely landscape card still turns to fill the frame.
+#
+# Measured by eye off the original. Re-measure, do not nudge blindly: the
+# numbers mean nothing without the photograph in front of you.

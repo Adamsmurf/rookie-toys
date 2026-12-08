@@ -1,0 +1,287 @@
+import { createRootRoute, Link, Outlet, useRouterState } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { LogoMark } from '../components/Logo'
+import { cards, EBAY_DISCLOSURE } from '../lib/cards'
+import { SUBMISSIONS_OPEN } from '../lib/submit'
+import { LEGAL_READY } from '../lib/legal'
+import { NOT_FOUND_TITLE, usePageTitle } from '../lib/pageTitle'
+
+export const Route = createRootRoute({
+  component: RootLayout,
+  notFoundComponent: NotFound,
+})
+
+/**
+ * A mistyped URL or a stale link used to land on the words "Not Found" and
+ * nothing else — no explanation and no way back to the collection. A dead end
+ * is the one page a visitor cannot recover from on their own.
+ */
+function NotFound() {
+  usePageTitle(NOT_FOUND_TITLE)
+  return (
+    <div className="not-found">
+      <p className="not-found-code">404</p>
+      <h1>That card isn’t here</h1>
+      <p className="not-found-note">
+        The link may be mistyped, or it points at an entry that now names a different card.
+        Everything in the collection is reachable from the gallery.
+      </p>
+      <Link to="/" className="not-found-link">
+        Browse all {cards.length} cards
+      </Link>
+    </div>
+  )
+}
+
+function RootLayout() {
+  /* The footer used to offer "How this was built" on every page including
+     that page, where it is a link to where you already are — and the method
+     page's own way back was a single button at the end of a long read. The
+     footer now always points at the other one of the two. */
+  const onMethod = useRouterState({
+    select: (state) => state.location.pathname.replace(/\/$/, '').endsWith('/method'),
+  })
+  /* On a card page the bar's correction link carries the card, so the form
+     opens already knowing which entry is being questioned. */
+  const cardId = useRouterState({
+    select: (state) => state.location.pathname.match(/\/cards\/([^/]+)/)?.[1],
+  })
+
+  /* The header, and the one continuous movement it makes.
+
+     It used to be two lockups swapped at a scroll threshold: a 143px header
+     with the curved logo, then at 4px of scroll an 89px header with the
+     wordmark. One frame to the next, the logo changed, the height changed
+     and everything under it moved. That was the jump.
+
+     Now the header's box never changes height. It is sticky with a negative
+     top, so as the page scrolls it slides up under its own edge until only
+     its bottom strip is showing, and that strip is the compact bar. One logo,
+     laid out large and centred, is moved and scaled into the bar's left end
+     at exactly the rate the page scrolls: half way down the slide, it is half
+     way there. Nothing reflows, so nothing can jump, and it runs backwards
+     just as smoothly. It is driven by transform alone.
+
+     Without JavaScript the logo simply sits large and centred and scrolls
+     away with the header, which is a perfectly good page too. */
+  const headRef = useRef<HTMLElement>(null)
+  const logoRef = useRef<HTMLAnchorElement>(null)
+  const descRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    const head = headRef.current
+    const logo = logoRef.current
+    const desc = descRef.current
+    if (!head || !logo || !desc) return
+
+    /* Where the browser can, the movement is a CSS scroll-driven animation:
+       it runs on the compositor, in the same frame as the scroll itself. The
+       JavaScript version below paints in a requestAnimationFrame after the
+       scroll event, and on a phone, where scrolling happens off the main
+       thread, that put the logo a frame behind the page on every frame,
+       which read as a stutter. JavaScript now only measures, and hands the
+       numbers to the stylesheet as custom properties. The rAF painter stays
+       for browsers without scroll-driven animations. */
+    const driven = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()')
+    head.classList.toggle('is-driven', driven)
+    const link = head.querySelector<HTMLElement>('.mast-bar .rule-link')
+
+    let geometry = { travel: 1, dx: 0, dy: 0, k: 1 }
+    const measure = () => {
+      const styles = getComputedStyle(head)
+      const expanded = head.offsetHeight
+      const compact = Number.parseFloat(styles.getPropertyValue('--hc')) || 60
+      const target = Number.parseFloat(styles.getPropertyValue('--logo-compact')) || 30
+      const inner = head.querySelector<HTMLElement>('.mast-inner')!
+      // The logo's laid-out box: large and centred. Transforms do not move
+      // offsets, so this is stable however far the page has scrolled.
+      const k = target / logo.offsetHeight
+      geometry = {
+        travel: Math.max(1, expanded - compact),
+        k,
+        // Both offsets are inside .mast-inner, which is the logo's offset
+        // parent. Adding the inner box's own offset as well put the logo 40px
+        // right of the toolbar's first pill on a wide screen.
+        dx: Number.parseFloat(getComputedStyle(inner).paddingLeft) - logo.offsetLeft,
+        dy: expanded - compact + (compact - logo.offsetHeight * k) / 2 - logo.offsetTop,
+      }
+      head.style.setProperty('--travel', String(geometry.travel))
+      head.style.setProperty('--mx', geometry.dx.toFixed(2))
+      head.style.setProperty('--my', geometry.dy.toFixed(2))
+      head.style.setProperty('--mk', geometry.k.toFixed(4))
+      if (!driven) paint()
+    }
+
+    let queued = false
+    const paint = () => {
+      queued = false
+      const p = Math.min(1, Math.max(0, window.scrollY / geometry.travel))
+      const { dx, dy, k } = geometry
+      logo.style.transform = `translate(${dx * p}px, ${dy * p}px) scale(${1 - (1 - k) * p})`
+      // The definition is for the top of the page. It is gone by the time the
+      // logo is a third of the way to the bar, so the two never overlap.
+      const fade = Math.max(0, 1 - p * 2.6)
+      desc.style.opacity = String(fade)
+      desc.style.transform = `translateY(${-10 * p}px)`
+      desc.style.visibility = fade === 0 ? 'hidden' : ''
+      // On a phone the bar is too narrow for the arriving logo and the link
+      // side by side, so the link gives way as the logo comes in, at the same
+      // rate. It is in the footer of every page as well.
+      if (link) {
+        const narrow = window.innerWidth <= 640
+        const lf = narrow ? Math.max(0, 1 - p * 1.7) : 1
+        link.style.opacity = String(lf)
+        link.style.visibility = lf === 0 ? 'hidden' : ''
+      }
+    }
+    const onScroll = () => {
+      if (driven || queued) return
+      queued = true
+      requestAnimationFrame(paint)
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(head)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  return (
+    <>
+      {/* Every interactive control on this site sits above the content: the
+          masthead link, three tabs, search, two selects and a view toggle. A
+          keyboard user met all of them before the first card, on every visit.
+          The skip link is the standard escape and the first thing in the tab
+          order. */}
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <header className="site-header" ref={headRef}>
+        <div className="mast-inner">
+          {/* One lockup, large and centred at the top of the page, carried
+              into the bar's left end as the page scrolls. See the effect
+              above. */}
+          <Link to="/" className="mast-logo" ref={logoRef}>
+            <LogoMark className="mast-mark" />
+            <span className="mast-wordmark">Fictional Rookie Cards</span>
+          </Link>
+          <p className="mast-desc" ref={descRef}>
+            An FRC is the first licensed trading card ever printed for a fictional character.
+          </p>
+          {/* The bar: the strip of the header that stays on screen. */}
+          <div className="mast-bar">
+            <Link to="/method" className="rule-link" activeProps={{ 'aria-current': 'page' }}>
+              Definition of a rookie card →
+            </Link>
+            {SUBMISSIONS_OPEN && (
+              <Link
+                to="/contribute"
+                search={cardId ? { card: cardId, kind: 'correction' } : {}}
+                className="fix-link"
+                activeProps={{ 'aria-current': 'page' }}
+              >
+                <span className="fix-long">Send correction/suggestion</span>
+                <span className="fix-short">Suggest edit</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+      {/* The gallery, the toolbar, the h1 and all 320 card pages used to sit
+          outside every landmark: the page had only a header and a footer. */}
+      <main id="main" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <BackToTop />
+      <footer className="site-foot">
+        <span>Fictional Rookie Cards {new Date().getFullYear()}</span>
+        {onMethod ? (
+          <Link to="/" className="foot-link">
+            Back to all cards
+          </Link>
+        ) : (
+          <Link to="/method" className="foot-link">
+            Definition of a rookie card
+          </Link>
+        )}
+        {LEGAL_READY && (
+          <>
+            <Link to="/terms" className="foot-link">
+              Terms
+            </Link>
+            <Link to="/privacy" className="foot-link">
+              Privacy
+            </Link>
+          </>
+        )}
+        {/* The only link to it anywhere. */}
+        <Link to="/eggs" className="foot-link">
+          Hidden things
+        </Link>
+        {SUBMISSIONS_OPEN && (
+          <Link to="/contribute" className="foot-link">
+            Send correction/suggestion
+          </Link>
+        )}
+        {/* The one collection total. The toolbar used to print a second,
+            different number under the same word. */}
+        <span>{cards.length} cards in all</span>
+        {/* Affiliate disclosure (eBay Partner Network terms, FTC guidance).
+            Also printed under every eBay button. */}
+        <span>{EBAY_DISCLOSURE}</span>
+      </footer>
+    </>
+  )
+}
+
+/**
+ * Back to the top.
+ *
+ * The gallery is 333 tiles and a card entry runs to several screens of
+ * prose, so the way back up was a long scroll or a keyboard shortcut not
+ * everyone knows. It appears once there is enough page behind you to make it
+ * worth having, and stays out of the way until then.
+ */
+function BackToTop() {
+  const [shown, setShown] = useState(false)
+
+  useEffect(() => {
+    /* Two viewport heights, not a fixed pixel count: on a phone 600px is
+       most of a screen and on a desktop it is a third of one. */
+    const check = () => setShown(window.scrollY > window.innerHeight * 2)
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => {
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+  }, [])
+
+  return (
+    <button
+      type="button"
+      className={`to-top${shown ? ' is-shown' : ''}`}
+      /* Hidden from everything, not just from view: a button that cannot be
+         seen must not be reachable by tab either. */
+      aria-hidden={!shown}
+      tabIndex={shown ? 0 : -1}
+      onClick={() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+        /* Send focus where the page now is, rather than leaving it on a
+           button that has just faded out. */
+        document.getElementById('main')?.focus()
+      }}
+    >
+      <svg className="to-top-arrow" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor"
+              strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="to-top-label">Back to top</span>
+    </button>
+  )
+}

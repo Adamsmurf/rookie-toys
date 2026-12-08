@@ -1,0 +1,5654 @@
+/* ---------------------------------------------------------------------------
+   Fictional Rookie Cards — Collector Crypt branding
+
+   Built on the Collector Crypt brand system: page black, Inter for text, a
+   monospace used only in capitals for the catalogue furniture, and the
+   signature blue-to-red gradient as a single hairline rule. Sections are
+   divided by 1px lines rather than shadows, and the gallery is ruled like a
+   table rather than floated as cards, because this is a database.
+
+   Colours are sampled from the brand deck and from collectorcrypt.com, not
+   guessed; .brand-collector-crypt.md records where each one came from.
+
+   Every card is mounted with real margin around it rather than cropped,
+   because the cards themselves vary wildly in shape — graded slabs, raw
+   cards, landscape promos, boxed sets.
+   --------------------------------------------------------------------------- */
+
+/* Metric-matched stand-ins for the three web faces, so the swap moves nothing.
+
+   Google Fonts serves all three with font-display: swap, so on a first visit
+   the page paints in a local face and repaints when the real one lands. The
+   local faces are a different size: Inter is about 6% wider than Arial and
+   taller in the line, Instrument Serif is about 17% narrower than Times, and
+   Space Mono's line box is 30% taller than Courier's. On the home page that
+   made the hero 25px taller after the swap and pushed the toolbar and the
+   whole grid down with it.
+
+   Each fallback below is a local face scaled to the web face: size-adjust is
+   the ratio of their advance widths, and the ascent and descent overrides
+   are the web face's own vertical metrics (divided by size-adjust, which
+   scales them again), measured in the browser against the loaded fonts.
+   They sit second in each stack, so they only ever stand in during the swap.
+   Arial, Times New Roman and Courier New ship with macOS and Windows; where
+   none of them exists the src fails, the face is skipped and the stack falls
+   through to the system face exactly as before. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 100 500;
+  size-adjust: 106.5%;
+  ascent-override: 91.1%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600 900;
+  /* Matched on the semibold names in the tiles, which is most of the bold
+     text on the site: at the 102% that suits lowercase, four names on the
+     Universe list wrapped to a second line during the swap. */
+  size-adjust: 100.7%;
+  ascent-override: 96.3%;
+  descent-override: 23.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  font-style: normal;
+  size-adjust: 82.7%;
+  ascent-override: 119.7%;
+  descent-override: 37.5%;
+  line-gap-override: 0%;
+}
+
+/* Instrument Serif's figures are wide for its letters, so one scale cannot
+   fit both: at the letters' 82.7% a hero year came out 29px narrower and
+   the rule beside it slid along when the real face landed. Digits get their
+   own scale; the vertical metrics are the same web-face values. */
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  font-style: normal;
+  unicode-range: U+0030-0039;
+  size-adjust: 72.8%;
+  ascent-override: 136%;
+  descent-override: 42.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
+  font-style: italic;
+  size-adjust: 86.3%;
+  ascent-override: 114.7%;
+  descent-override: 35.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT');
+  font-weight: 100 500;
+  size-adjust: 102%;
+  ascent-override: 109.8%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Mono Fallback';
+  src: local('Courier New Bold'), local('CourierNewPS-BoldMT');
+  font-weight: 600 900;
+  size-adjust: 102%;
+  ascent-override: 109.8%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+}
+
+/* The signature ramp. Declared once; used on the masthead rule. */
+:root {
+  --brand-ramp: linear-gradient(
+    90deg,
+    #0d57fb 0%,
+    #0b82f9 12%,
+    #49bbf4 24%,
+    #f3f5e8 38%,
+    #fdf5d6 48%,
+    #f3c309 62%,
+    #f7b70d 72%,
+    #ec7808 86%,
+    #d4090b 100%
+  );
+}
+
+:root {
+  --bg-page: #101010;
+  --bg-surface: #16161a;
+  --bg-subtle: #1b1b1d;
+  --border: rgba(117, 117, 117, 0.3);
+  --border-strong: #44444b;
+  /* WCAG 1.4.11 wants 3:1 for the visible boundary of a control. --border
+     composites to #2e2e2e, which is 1.40:1 on the page, and --border-strong
+     only reaches 1.97:1, so neither passes. --ink-faint is an existing brand
+     token and measures 5.28:1 on a surface. Used for the edges of things you
+     operate, never for the hairlines that divide sections. One line to
+     revert. */
+  --border-control: var(--ink-faint);
+  --ink: #ffffff;
+  --ink-soft: #b4b4bd;
+  --ink-faint: #8a8a94;
+  /* Amber for mono labels and active states, sampled from the brand gradient;
+     mint for values, taken from the marketplace's price colour. */
+  --accent: #f7b70d;
+  --accent-soft: rgba(247, 183, 13, 0.1);
+  --value: #2ef098;
+
+  /* Perfectly Nineties and PP Supply Mono are licensed Pangram Pangram faces.
+     These are the free stand-ins that collectorcrypt.com itself also loads. */
+  --display: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+  --mono: 'Space Mono', 'Space Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* The width of a "0" in Inter and in Instrument Serif, as a fraction of
+     the font size: what 1ch resolves to once the web face has loaded. Prose
+     measures used to be set in ch, and ch is taken from whichever face is
+     rendering, so during the font swap every measure was 6% (Inter) or 10%
+     (Instrument Serif) narrower, the paragraphs wrapped differently and the
+     page below them moved when the real face arrived. These are the same
+     widths, pinned to the font size instead. Space Mono's fallback already
+     has the same "0", so mono measures stay in ch. */
+  --ch-sans: 0.6309em;
+  --ch-display: 0.46em;
+
+  --ease: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* The page gutter: the sliver of background left on either side of the
+     content so the grid reads as a thing placed on a page rather than
+     something that ran off the edge of one. Half of the 1.5rem the checklist
+     used to take, and the checklist now takes the same half — so the two
+     views share one rail and switching between them moves nothing
+     horizontally. */
+  --gutter: 0.75rem;
+
+  font: 400 16px/1.6 var(--sans);
+  color: var(--ink-soft);
+  background: var(--bg-page);
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The gutter is always reserved, so hiding the page's overflow behind an
+   overlay cannot take the scrollbar away and shift the whole layout
+   sideways for a frame. */
+html {
+  scrollbar-gutter: stable;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* Removes the 300ms wait a browser spends deciding whether a tap was a
+     double-tap zoom. Every target here is a link or a button. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(247, 183, 13, 0.2);
+}
+
+/* The masthead link, the header and the footer run edge to edge, so on a
+   notched phone in landscape they would sit under the cutout. */
+/* The page has no sideways axis.
+
+   The content overflow that caused one has been fixed, but a restored scroll
+   position outlives the bug that created it — the router remembers where a
+   page was scrolled to, both axes, so a window that once overflowed opens
+   shifted left for the rest of that session. clip rather than hidden: it
+   makes no scroll container, so the sticky toolbar still sticks. */
+html {
+  overflow-x: clip;
+  /* iOS Safari inflates text it decides is too small for the viewport, which
+     widens everything measured in characters — pill labels, table columns —
+     on an iPhone and on no emulator. The site sets its own sizes and a
+     reader's own zoom still works; this only turns off the guessing. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.site-header,
+.site-foot,
+.skip-link {
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+}
+
+/* The masthead links straight to #rookie. :target does not reliably match
+   under client-side routing, so this hangs off the id instead: any heading
+   that can be linked to keeps clear of the top edge when jumped to. */
+h1[id],
+h2[id],
+h3[id] {
+  scroll-margin-top: 2rem;
+}
+
+/* The deck prints everything over a fine paper grain. One SVG turbulence
+   layer gets there without an image request; fixed and non-interactive so it
+   neither scrolls nor swallows clicks. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  /* The page draws edge to edge (viewport-fit=cover), so it keeps itself
+     clear of the Dynamic Island or notch, in both orientations, and of the
+     home indicator. Every value is 0 on a screen without them. */
+  padding-top: var(--sat);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* The page's colour behind the status bar and Dynamic Island. The header
+   pins itself --sat below the top edge, and without this the grid would
+   scroll through that strip, under the clock. Fixed above everything but the
+   grain; pointer-events off so it never takes a tap. */
+#root::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--sat);
+  z-index: 31;
+  background: var(--bg-page);
+  pointer-events: none;
+}
+
+a {
+  color: var(--accent);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  color: var(--ink);
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* The transitions here are colour and border only, at 150ms, so there is
+   nothing to replace: cutting them to near-zero keeps every state change
+   legible while removing the movement. The one genuinely harmful motion is
+   the smooth scroll on tab switch, handled in index.tsx. Scroll behaviour is
+   pinned here too, in case a future rule sets scroll-behavior globally. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* First thing in the tab order, visible only once focused. Uses the same
+   amber focus treatment as every other control. */
+.skip-link {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -120%);
+  z-index: 100;
+  padding: 0.6rem 1.1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  transform: translate(-50%, 0.5rem);
+}
+
+/* #root is the flex column; main has to inherit that so the gallery can still
+   stretch and the footer stays at the bottom on short pages. */
+main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Numbers that line up: years, counts, grades. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A year followed by a hairline running to the edge — the catalogue device
+   the whole design hangs off. Used on tiles and on the detail page. */
+.year-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.year-line::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.year-line .year {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 0.78rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header */
+
+/* Fixed to the top of every page.
+   
+   It used to scroll away, which on a 333-entry grid meant the way back to
+   the front page was wherever you had come from. The height it occupies is
+   published as --header-h by the root layout, because the toolbar and the
+   checklist's own sticky header both have to stack under it and neither can
+   know the number: it changes with the viewport and with which page is on
+   screen. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  /* Opaque. The grid scrolls under this. */
+  background: var(--bg-page);
+  padding: 1.1rem 0 0.9rem;
+}
+
+/* The signature gradient, full bleed, standing in for the usual hairline.
+   One 3px rule is the cheapest possible brand signal. */
+.site-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--brand-ramp);
+}
+
+/* The logo sits beside its own description rather than above it: it halves
+   the masthead's height, and it lines the mark up with the tabs, filters and
+   grid below, which are all left-aligned. */
+.masthead-row {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.site-header a:focus-visible {
+  outline-offset: 6px;
+}
+
+.site-header .masthead-title {
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Logo */
+
+.masthead {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.masthead-full {
+  display: block;
+  /* This is what sets the height of the whole masthead — the lockup is an
+     SVG sized in pixels, not in ems, so nothing else moves it. A fifth
+     smaller still reads as the mark and buys back about thirty pixels
+     above the first card. */
+  width: clamp(124px, 12vw, 140px);
+  height: auto;
+  margin: 0 auto;
+}
+
+.masthead-compact {
+  display: none;
+}
+
+.masthead-mark {
+  width: 56px;
+  height: auto;
+  flex: none;
+}
+
+.masthead-wordmark {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+/* The lettering is set in the site's own serif and tracked out the way the
+   original mark is drawn. Sizes are in viewBox units, not pixels. */
+.frc-logo-arc {
+  font-family: var(--display);
+  font-size: 27px;
+  letter-spacing: 2.6px;
+}
+
+.frc-logo-mono {
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: 1.2px;
+}
+
+.masthead-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+/* What the site is, in one line, beside the mark. Capped at 46 characters a
+   line so it breaks into two tidy lines rather than one long ribbon. */
+.subtitle {
+  margin: 0;
+  max-width: calc(46 * var(--ch-sans));
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* Phones only: above 640px every control fits on one row already. */
+.filters-toggle {
+  display: none;
+}
+
+/* The one claim the whole collection rests on, one click from every page. */
+.rule-link {
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent, #e8b84b);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent, #e8b84b) 40%, transparent);
+  padding-bottom: 0.15rem;
+}
+
+.rule-link:hover {
+  border-bottom-color: var(--accent, #e8b84b);
+}
+
+/* On the page it points at, the link is a self-link. Say so rather than
+   inviting a click that goes nowhere. */
+.rule-link[aria-current='page'] {
+  color: var(--ink-faint);
+  border-bottom-color: transparent;
+  pointer-events: none;
+}
+
+/* Sticky toolbar: tabs + filters stay put while 157 cards scroll past. */
+
+.toolbar {
+  position: sticky;
+  /* Under the header, not behind it. */
+  top: var(--header-h, 0px);
+  z-index: 10;
+  /* The rule under the toolbar stops where the content starts, rather than
+     running on into the gutter and poking out past the first and last
+     columns of the grid. A border cannot be inset, so the hairline is drawn
+     as a one-pixel background strip the width of the content. The colour
+     underneath it still has to be opaque: this bar is sticky and the grid
+     scrolls beneath it. */
+  background: var(--bg-page) linear-gradient(var(--border), var(--border)) no-repeat center bottom /
+    calc(100% - 2 * var(--gutter)) 1px;
+}
+
+/* Which list, and how to look at it, on one line. */
+.tabs-row {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0.8rem 1.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Random and the view toggle travel together on the right of the row. */
+.tabs-row-end {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.tabs-row .view-toggle {
+  margin-left: 0;
+  flex: none;
+}
+
+/* Random */
+
+.random-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition:
+    color var(--ease),
+    border-color var(--ease);
+}
+
+.random-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.random-die {
+  display: inline-flex;
+  /* The die turns a sixth of a rotation on press, which is the whole joke:
+     the button rolls. */
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.random-btn:active .random-die {
+  transform: rotate(-60deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .random-die {
+    transition: none;
+  }
+
+  .random-btn:active .random-die {
+    transform: none;
+  }
+}
+
+.tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.5rem;
+  /* "Top-Grossing Media Franchises" is long enough to push the third pill off
+     a phone screen, so the row wraps rather than overflowing the page. */
+  flex-wrap: wrap;
+}
+
+/* Each tab carries two labels, full and short; only one is ever shown. The
+   short one is for phones, where the full labels do not fit. */
+.tab-label-short {
+  display: none;
+}
+
+/* Pills, as the marketplace draws its filters — the selected one inverts to
+   white rather than growing an underline. */
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color var(--ease), border-color var(--ease), background var(--ease);
+}
+
+.tab:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.tab.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg-page);
+}
+
+/* How much sits behind each tab is the main discovery cue in the toolbar, and
+   it was the least legible text on the page: 0.65rem at opacity 0.55 measured
+   2.4:1 inactive and 4.2:1 active, both under AA. Size up over the 11px floor
+   and drop the opacity — the colour tokens already pass on their own. */
+.tab-count {
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab.active .tab-count {
+  color: var(--bg-page);
+}
+
+/* Controls */
+
+.controls {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0.7rem 1.5rem 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* The search control is a .control like Universe and Sort, but its field is
+   the one that should absorb the spare width in the row. */
+.search-control {
+  flex: 1 1 320px;
+}
+
+.search-field {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.6rem 2.6rem 0.6rem 0.85rem;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--ink);
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.search-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Press / to jump to search. */
+.search-hint {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  pointer-events: none;
+  transition: opacity var(--ease);
+}
+
+.search-input:focus ~ .search-hint {
+  opacity: 0;
+}
+
+/* With 50+ franchises a chip per franchise filled the whole screen,
+   so the filter lives in a dropdown instead. */
+.control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.control select {
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  /* Right side leaves room for the chevron below. */
+  padding: 0.55rem 1.75rem 0.55rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-control);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--ease), box-shadow var(--ease);
+
+  /* The system chevron is pinned to the right border and cannot be moved —
+     padding only widens the control around it — so it sat a few pixels from
+     the edge while the label had 11px of air on the left, which read as
+     lopsided. This is the same chevron, drawn so it can be placed: 0.75rem
+     in from the edge, optically level with the label.
+
+     The stroke is --ink-faint written out, because a data URI cannot read a
+     custom property. If that token changes, change it here too. */
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--bg-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a94' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  /* The same 0.7rem the label gets on the left, so the control reads even. */
+  background-position: right 0.7rem center;
+  background-size: 10px 6px;
+}
+
+.control select:hover {
+  border-color: var(--border-strong);
+}
+
+.control select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.result-count {
+  margin-left: auto;
+  /* Reserved so appearing and disappearing never reflows the control row. */
+  min-width: calc(14 * var(--ch-sans));
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The gallery, ruled like a table
+
+   Tiles are separated by 1px gaps over a lighter backdrop rather than being
+   boxed and floated. For a database of 190 objects that reads as a catalogue
+   rather than a shop window, and it is how the marketplace draws its grid. */
+
+.card-grid {
+  max-width: 1400px;
+  width: 100%;
+  /* The tab caption used to sit above this and carry the gap. With the caption
+     cut, the grid owns its own breathing room — less than the caption took,
+     which is the point of cutting it. */
+  /* Flush to the toolbar. The grid used to draw its own top rule 0.6rem
+     below the masthead's, which put two hairlines and a dark band between
+     the filters and the first row of cards. The masthead's rule is the one
+     that survives a scroll — it is sticky — so it is the one that stays, and
+     the grid begins directly beneath it. */
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 1px;
+  /* No closing rule of its own: the footer's top rule sits a short gap
+     below and drew a second hairline parallel to it. One line. */
+  margin-bottom: 1.25rem;
+  align-items: stretch;
+  flex: 1;
+  align-content: start;
+}
+
+/* The rules are drawn by each tile, not by a backdrop showing through the
+   gaps. A backdrop turns the empty columns of a short result set into one
+   grey slab; a ring per tile leaves them as page. Adjacent rings meet inside
+   the 1px gap and read as a single hairline. */
+.card-tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  background: var(--bg-page);
+  box-shadow: 0 0 0 1px var(--border);
+  transition: background var(--ease), box-shadow var(--ease);
+  /* The gallery renders 289 tiles into one grid (1,025 on Pokemon), so the
+     browser is still allowed to skip the off-screen ones; that now happens
+     on .tile-thumb below rather than here. Skipping the whole tile meant
+     guessing its height with contain-intrinsic-size, and the guess was
+     wrong: 420px against a real 495px on a 1280px window, so every row grew
+     75px as it came into view, the document grew by 3,100px over a scroll
+     through Rookies, and a restored scroll position landed rows away from
+     where the reader left. */
+  /* A grid item will not shrink below its content's min-content width unless
+     it is told it may. Without this, one long unbroken set name widens its
+     column and pushes the grid off the side of a phone. */
+  min-width: 0;
+}
+
+/* Hover: the card lifts and the tile's hairline turns amber.
+   Borrowed from a collectibles page, which lifts the image, tilts it
+   a fraction and lights its border — minus the coloured glow, because
+   DESIGN.md is flat by policy and amber is already what an active state
+   looks like here. The tilt is under a degree: enough to read as a card
+   being picked up, not enough to look like an animation.
+   Pointer devices only, so a tap on a phone does not leave a tile stuck
+   looking hovered. */
+.card-tile:hover {
+  background: var(--bg-surface);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-tile:hover {
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .card-tile:hover .tile-thumb img {
+    transform: translateY(-3px) rotate(-0.6deg);
+    /* The card already sits on a drop-shadow; lifting it deepens the shadow
+       it casts. That is the existing shadow doing its job, not a new depth
+       system — and it is what makes 3px of movement read as a lift rather
+       than a jitter. */
+    filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.9));
+  }
+
+  .card-tile:hover h2 {
+    color: var(--accent);
+  }
+}
+
+.card-tile .tile-thumb img {
+  transition: transform var(--ease), filter var(--ease);
+}
+
+/* The global reduced-motion block kills the transition but not the movement
+   itself, so the lift is removed outright for anyone who asks for less. */
+@media (prefers-reduced-motion: reduce) {
+  .card-tile:hover .tile-thumb img {
+    transform: none;
+  }
+}
+
+/* Cards vary wildly in shape — graded slabs, raw cards, landscape promos,
+   even boxed sets — so mount them with margin rather than cropping.
+
+   Absolutely positioned, not an in-flow block: a percentage height cannot
+   resolve against a height that only aspect-ratio supplies, so a tall slab
+   would otherwise overflow its box and break the row's alignment. */
+.card-tile .tile-thumb {
+  position: relative;
+  /* Off-screen thumbnails are skipped here instead of whole tiles. While
+     skipped the box is sized as if empty, and an empty box with a definite
+     width still takes its height from aspect-ratio, so the reservation is
+     exact at every column width and nothing moves when it is rendered. No
+     contain-intrinsic-size, on purpose: any guess would be the bug again.
+     The containment this adds is paint and layout, which overflow: hidden
+     and position: relative below already imply for this box. */
+  content-visibility: auto;
+  /* 5:7, the proportion of a trading card, matching the image canvas. A
+     portrait card now fills the tile instead of floating in it, which is what
+     lets the padding below come down to almost nothing. */
+  aspect-ratio: 5 / 7;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 70%);
+}
+
+.card-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* The JPEG is already padded to the surface colour, so padding here was
+     being applied twice and the grid read as mostly background. */
+  padding: 0.5rem 0.45rem;
+  object-fit: contain;
+  display: block;
+  /* Slabs are photographed against black; a soft lift keeps them off the
+     page without putting a box around the card. */
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.7));
+}
+
+.card-tile .card-tile-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 1.25rem 1.25rem;
+}
+
+/* Franchise, year and — on the revenue sort — the money, all on one mono
+   line above the name, as the marketplace sets its listings. */
+.card-tile .franchise {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  margin-bottom: 0.5rem;
+}
+
+/* The name gives way, the year does not. */
+.card-tile .franchise-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-tile .tile-year {
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+}
+
+.card-tile h2 {
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.3rem;
+  transition: color var(--ease);
+}
+
+.card-tile .tile-set {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  margin-bottom: 0.7rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-tile .tile-value {
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--value);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+/* Only shown when the figure is not a raw single's price — a graded, sealed,
+   set or asking price. It must read as a qualifier, not compete with the
+   number, so it is smaller, dimmer and upper-case. */
+.card-tile .price-basis {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 0.05rem 0.26rem;
+  flex: none;
+}
+
+/* Empty state */
+
+/* Sits outside both views now, not inside the grid, so it no longer needs a
+   grid-column — it needs to hold the space the grid would have filled. */
+.empty-state {
+  flex: 1;
+  text-align: center;
+  padding: 6rem 1rem;
+}
+
+.empty-state p {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+
+.empty-state .reset-filters {
+  margin-top: 1.5rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: border-color var(--ease), color var(--ease);
+}
+
+.empty-state .reset-filters:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Detail page */
+
+.detail-page {
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.6rem 1.5rem 2rem;
+  flex: 1;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 3rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  color: var(--ink-faint);
+  transition: color var(--ease);
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 340px) 1fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .detail-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+/* 5:7, the proportion every card file is generated at and the one DESIGN.md
+   declares. It was mounted 4:5, so a 5:7 image sat letterboxed inside a
+   squarer box — dead space top and bottom on the one page where the card is
+   the subject, and most of a phone screen of it. */
+.detail-layout img {
+  width: 100%;
+  /* The img carries width="800" height="1120" so the box is reserved before
+     the file arrives. Those attributes act as a CSS height when none is set,
+     and aspect-ratio only governs while one dimension is auto — so the box
+     was 350px wide and 1120px TALL on a phone, with the card floating in the
+     middle of it. This line is what lets the ratio below do its job. */
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  aspect-ratio: 5 / 7;
+  object-fit: contain;
+  padding: 1rem;
+  background: var(--bg-surface);
+}
+
+.detail-info .year-line {
+  margin-bottom: 1rem;
+}
+
+.detail-info h1 {
+  font-size: clamp(2.5rem, 5.5vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.detail-info .franchise {
+  margin-top: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.detail-info .meta {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-info .field-label {
+  /* 2.5rem above every section was a centimetre of nothing between things
+     that belong together, repeated six times down a card page. */
+  margin-top: 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.detail-info .field-value {
+  margin-top: 0.6rem;
+  max-width: calc(65 * var(--ch-sans));
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+/* A description may now be several paragraphs. The first sits flush against
+   the heading, as the single-paragraph case always did. */
+.detail-info .field-value p {
+  margin: 0;
+}
+
+.detail-info .field-value p + p {
+  margin-top: 0.9em;
+}
+
+/* Franchises that never had a trading card */
+
+.no-card-art {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 1rem;
+  text-align: center;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 11px,
+      var(--accent-soft) 11px,
+      var(--accent-soft) 22px
+    ),
+    var(--bg-subtle);
+}
+
+/* On its own page it is a block in the layout, not a layer in a tile. */
+.detail-layout .no-card-art {
+  position: static;
+  border-radius: 6px;
+}
+
+.no-card-mark {
+  font-family: var(--display);
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.65;
+}
+
+.no-card-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.no-card-note {
+  margin-top: 1.5rem;
+  max-width: calc(65 * var(--ch-sans));
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--ink);
+  line-height: 1.65;
+  font-size: 0.95rem;
+}
+
+.fact-list {
+  margin: 0.7rem 0 0;
+  padding-left: 1.1rem;
+  max-width: calc(65 * var(--ch-sans));
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.fact-list li {
+  margin-bottom: 0.55rem;
+  padding-left: 0.25rem;
+}
+
+/* The marker is punctuation, not a value. In the accent it read as a
+   highlight on every line of every list. */
+.fact-list li::marker {
+  color: var(--ink-faint);
+}
+
+/* Still quiet — no badge, no box — but set in the brand's money colour, the
+   same as the value on a tile, so the two pages agree. */
+.detail-info .value-badge {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  color: var(--value);
+  font-variant-numeric: tabular-nums;
+}
+
+.source-list {
+  margin: 0.7rem 0 0;
+  padding-left: 1.1rem;
+  line-height: 1.8;
+}
+
+.source-list li {
+  margin-bottom: 0.3rem;
+}
+
+.source-list li::marker {
+  color: var(--border-strong);
+}
+
+.source-list a {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  transition: color var(--ease), text-decoration-color var(--ease);
+}
+
+.source-list a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* On a card's own page the masthead shrinks out of the way — you came to see
+   the card, not the title page. */
+#root:has(.detail-page) .site-header {
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+
+#root:has(.detail-page) .masthead-full {
+  display: none;
+}
+
+#root:has(.detail-page) .masthead-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+#root:has(.detail-page) .rule-link {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .card-grid {
+    margin-top: 0.5rem;
+  }
+
+  /* The point of the phone layout: get to the cards.
+     Masthead, strapline and toolbar together used to fill 482px of an 844px
+     screen, so the first thing a visitor saw was one card and a lot of
+     furniture. The drawn lockup gives way to the mark and the wordmark on
+     one line, which is the same thing a card page already does. */
+  .masthead-full {
+    display: none;
+  }
+
+  .masthead-compact {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .masthead-mark {
+    width: 38px;
+  }
+
+  .masthead-wordmark {
+    font-size: 1.15rem;
+  }
+
+  .site-header {
+    padding: 0.35rem 0 0.5rem;
+  }
+
+  /* Card and method pages set their own header padding; they get the same
+     trim, and keep the side padding those pages need. */
+  #root:has(.detail-page) .site-header,
+  #root:has(.method-page) .site-header {
+    padding: 0.5rem 1.25rem 0.7rem;
+  }
+
+  /* The back link had 3rem under it and 2.5–3rem of page padding above it,
+     which put most of a thumb-scroll between the header and the first word
+     on a screen that has none to spare. */
+  .back-link {
+    margin-bottom: 1rem;
+  }
+
+
+  .masthead-copy {
+    gap: 0.3rem;
+  }
+
+  /* Too narrow to sit side by side — stack and centre instead. */
+  .masthead-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.6rem;
+    padding: 0 1.25rem;
+  }
+
+  .masthead-copy {
+    align-items: center;
+  }
+
+  /* The reason this line was cut in the first place: at body size it took
+     71px of an 844px screen before a single card appeared. Smaller, tighter
+     and centred, it costs about half that. */
+  .subtitle {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    text-align: center;
+    max-width: calc(34 * var(--ch-sans));
+  }
+
+  /* Pinned, the tabs and both dropdowns ate half a phone screen. */
+  .toolbar {
+    position: static;
+  }
+
+  /* All three pills on one row, which is what the tighter pill below pays
+     for. They must all be visible at once: a row that scrolls off the screen
+     edge reads as a row that ends, and the Media and Trading Card Games tabs
+     were simply never found on a phone when it did.
+
+     No padding here — .tabs-row already carries it, and having both meant
+     the pills were inset from the top twice. */
+  .tabs {
+    gap: 0.4rem;
+    overflow-x: visible;
+    padding: 0;
+  }
+
+  .tab {
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* All three tabs have to be visible at once: a row that runs off the screen
+     edge reads as a row that ends, and the Media and Trading Card Games tabs
+     were simply never found on a phone. The short labels fit; the full ones
+     do not. */
+  .tab-label-full {
+    display: none;
+  }
+
+  .tab-label-short {
+    display: inline;
+  }
+
+  .tab {
+    white-space: nowrap;
+  }
+
+  .controls {
+    gap: 0.5rem;
+    padding: 0.7rem 1.25rem 0.85rem;
+  }
+
+  /* Side by side, the two dropdowns cost one row instead of two. */
+  .control {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
+  }
+
+  /* These used to be display:none below 640px, which removed the only
+     accessible name the selects had, on the device PRODUCT.md calls
+     first-class. Keep the name; shrink it instead. */
+  .control > span {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* Search and Filters share one row.
+     This used to give search the row to itself, because sharing it with the
+     Universe dropdown left the field about five characters wide. Universe now
+     lives behind the Filters button, so the only neighbour is the button, and
+     two controls on one row beat two rows. */
+  .search-control {
+    /* A small basis, not auto. The placeholder is long, so auto made the
+       field claim the whole row and pushed the Filters button onto the next
+       one — which then stole the row the two dropdowns were meant to share,
+       costing two rows rather than one. */
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+
+  /* The word SEARCH costs about 55px of a 390px row. It stays in the DOM, so
+     the input keeps its accessible name and the label is still clickable —
+     it just stops taking the space. The placeholder carries the meaning. */
+  .search-control > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .search-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .control select {
+    width: 100%;
+    min-width: 0;
+    /* Both selects share one phone row, so the box is as narrow as it gets.
+       The chevron keeps its air, but less of it: at 1.75rem the default
+       "All (289)" lost its closing bracket. */
+    padding-right: 1.55rem;
+    background-position: right 0.55rem center;
+  }
+
+  .result-count {
+    margin-left: 0;
+  }
+
+  /* Two across on a phone. One column makes each slab enormous and turns
+     the gallery into a scroll marathon. */
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Universe, sort and view collapse behind one button. */
+  .filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    /* Beside the search field, not under it. */
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.45rem 0.8rem;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-control);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .filters-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .controls.is-collapsed .control:not(.search-control) {
+    display: none;
+  }
+
+  .card-tile .card-tile-info {
+    padding: 0 0.85rem 1rem;
+  }
+
+  .card-tile img {
+    padding: 1rem 0.85rem 0.75rem;
+  }
+
+  .card-tile h2 {
+    font-size: 0.9rem;
+  }
+
+  .card-tile .tile-set {
+    font-size: 0.72rem;
+  }
+}
+
+/* View toggle */
+
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.view-toggle button {
+  padding: 0.5rem 0.85rem;
+  border: none;
+  background: var(--bg-surface);
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+
+.view-toggle button:hover {
+  color: var(--ink);
+}
+
+.view-toggle button.on {
+  background: var(--ink);
+  color: var(--bg-page);
+}
+
+.is-hidden {
+  display: none;
+}
+
+/* Checklist */
+
+.checklist-wrap {
+  /* The same 1400px the gallery uses. At 1200px the table's left edge sat
+     100px inside the grid's, so the toggle between the two views slid the
+     whole page sideways. One rail, two views. */
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  /* Same gutter as the gallery, and the same flush top, so the toggle
+     between the two views does not shift the content sideways or down.
+     The 6rem that used to sit under the last row left a hand's width of
+     empty page between the table and the footer. */
+  padding: 0 var(--gutter) 1.25rem;
+  flex: 1;
+  /* Deliberately NOT a scroll container here.
+
+     overflow-x: auto makes the element a scrollport in both axes, and a
+     sticky <th> inside one positions against that scrollport rather than
+     against the page. The scrollport is as tall as its own content, so the
+     header row never engaged: scroll a 328-row table on a desktop and
+     YEAR / CHARACTER / UNIVERSE / SET / VALUE scrolled away with it. The
+     table is laid out to the available width above 640px and has no need to
+     scroll sideways; the phone rule below puts the scroller back where it
+     is genuinely needed. */
+  overflow-x: visible;
+}
+
+.checklist {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.checklist th {
+  position: sticky;
+  /* Below the toolbar, not behind it. The toolbar is sticky and opaque, so
+     a header row pinned to the top of the viewport scrolls straight under
+     it and is never seen again. The height is measured and published by the
+     gallery route. */
+  /* One pixel of deliberate overlap. The toolbar's height is rarely a whole
+     number, and a sub-pixel gap between the two shows a sliver of the row
+     passing behind. Both carry the same background, so overlapping is
+     invisible and a gap is not. */
+  top: calc(var(--header-h, 0px) + var(--toolbar-h, 0px) - 1px);
+  /* Table rows paint in document order, so without this the rows sliding
+     under the pinned header paint over it. Below the toolbar's 10. */
+  z-index: 2;
+  text-align: left;
+  padding: 0.7rem 1rem;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* A tile insets its text 1.25rem from its own edge. The first and last
+   columns take the same inset, so toggling Gallery/Checklist leaves the
+   character names and the prices exactly where they were. */
+.checklist th:first-child,
+.checklist td:first-child {
+  padding-left: 1.25rem;
+}
+
+.checklist th:last-child,
+.checklist td:last-child {
+  padding-right: 1.25rem;
+}
+
+.checklist td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-soft);
+  vertical-align: top;
+}
+
+/* The last row draws no rule beneath it. The footer's own rule follows a
+   fifth of an inch later, and two hairlines that close a table parallel to
+   each other read as a mistake rather than as an ending. The footer's is
+   the one that survives: in the gallery there is no table to close. */
+.checklist tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.checklist tbody tr {
+  position: relative;
+  transition: background var(--ease);
+}
+
+.checklist tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.checklist .col-year {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.checklist .col-franchise {
+  white-space: nowrap;
+}
+
+.checklist .col-set {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  min-width: 22ch;
+  /* Set lines carry the card number, the run and sometimes a 'shown:'
+     disclosure, which ran to six wrapped lines a row and pushed the value
+     column off the end of the table. Wider than it was: the table went from
+     a 1200px rail to 1400, and the spare was going to the universe column,
+     which never needs it. */
+  max-width: 52ch;
+}
+
+/* The clamp lives on a span, not on the cell.
+
+   A table cell cannot be a -webkit-box: the browser blockifies any display
+   an internal table element is given, which computed to flow-root here. So
+   the clamp never applied, and all that was left was the overflow:hidden —
+   which cut the third line of every long set line in half, through the
+   middle of the letters. Two lines and an honest ellipsis, on an element
+   that is allowed to be a box. */
+.checklist .col-set .set-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Universe is one or two short words and was taking 321px of the table while
+   the set line was capped at 283. Shrink-to-fit hands that back. */
+.checklist .col-franchise,
+.checklist th:nth-child(3) {
+  width: 1%;
+}
+
+/* Stretched so the whole row is a target, while staying a real link. */
+.row-link {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.checklist tbody tr:hover .row-link {
+  color: var(--accent);
+}
+
+.row-link:focus-visible {
+  outline: none;
+}
+
+.checklist tbody tr:focus-within {
+  background: var(--bg-subtle);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (max-width: 640px) {
+  .checklist-wrap {
+    padding: 0 var(--gutter) 1rem;
+  }
+
+  /* Year, character and value are what a phone has room for. Universe and
+     set are both long free text, and keeping them meant the table ran off
+     the screen with the price — the column a collector actually scans for —
+     furthest off it. Both are on the card's own page. */
+  .checklist .col-franchise,
+  .checklist th:nth-child(3),
+  .checklist .col-set,
+  .checklist th:nth-child(4) {
+    display: none;
+  }
+
+
+}
+
+/* Prev / next pager on a card's own page */
+
+.card-pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 4rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-decoration: none;
+  color: var(--ink-faint);
+  transition: color var(--ease);
+}
+
+.pager-link.next {
+  text-align: right;
+  justify-self: end;
+}
+
+.pager-link:hover {
+  color: var(--accent);
+}
+
+.pager-dir {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.pager-name {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  color: var(--ink);
+  transition: color var(--ease);
+}
+
+.pager-link:hover .pager-name {
+  color: var(--accent);
+}
+
+.pager-year {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager-position {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+
+@media (max-width: 640px) {
+  .card-pager {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    text-align: center;
+  }
+
+  .pager-link.next {
+    text-align: center;
+    justify-self: center;
+  }
+
+  .pager-link {
+    align-items: center;
+  }
+
+  .pager-position {
+    order: -1;
+  }
+}
+
+/* Footer — the three-column mono rule the brand posters all carry. */
+
+.site-foot {
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0.9rem 1.5rem;
+  /* Inset to the gutter like every other rule on the page: a border would
+     run the full width of the element and poke past the content. */
+  background: linear-gradient(var(--border), var(--border)) no-repeat center top /
+    calc(100% - 2 * var(--gutter)) 1px;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.site-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-foot a:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .site-foot {
+    flex-direction: column;
+    /* Without this the three lines stretch to the full width, and the
+       "how this was built" link's underline stretches with them — a rule
+       across the whole screen that looks like a divider and is not one. */
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.7rem 1.5rem 0.9rem;
+    text-align: center;
+  }
+
+  /* Three stacked lines is a lot of footer on a phone, and the total is
+     already on the first tab pill at the top of the page. */
+  .site-foot > span:last-child {
+    display: none;
+  }
+}
+
+/* Card page: the price figure, the graded ladder and the pictured cert. */
+
+.price-headline {
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  color: var(--value);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.price-headline .price-basis {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 0.08rem 0.3rem;
+  flex: none;
+}
+
+/* A short ladder, so it reads as a list of sales rather than a table. */
+/* The grade ladder, behind a disclosure.
+
+   The headline price above is the figure most readers came for; the ladder
+   answers a further question, so it opens on a click rather than sitting
+   under every price with more numbers than the headline. Native <details>:
+   no JavaScript, and Enter opens it from the keyboard. */
+.graded-detail {
+  border-top: 1px solid var(--border);
+  margin-top: 1.75rem;
+}
+
+.graded-detail summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  cursor: pointer;
+  padding: 0.9rem 1.6rem 0.9rem 0;
+  position: relative;
+  /* The default triangle sits outside the flex layout and cannot be placed;
+     the chevron below replaces it, matching the one on the selects. */
+  list-style: none;
+}
+
+.graded-detail summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The field label is a heading, so it keeps the document outline; inside a
+   summary it loses the 2.5rem of air it gets elsewhere. */
+.graded-detail summary .field-label {
+  margin: 0;
+}
+
+.graded-summary-note {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Same chevron as the selects, same written-out --ink-faint, same reason. */
+.graded-detail summary::after {
+  content: '';
+  position: absolute;
+  right: 0.2rem;
+  top: 50%;
+  width: 10px;
+  height: 6px;
+  margin-top: -3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a94' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center / 10px 6px;
+  transition: transform var(--ease);
+}
+
+.graded-detail[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.graded-detail summary:hover .field-label,
+.graded-detail summary:hover .graded-summary-note {
+  color: var(--ink-soft);
+}
+
+.graded-detail > *:last-child {
+  margin-bottom: 1.25rem;
+}
+
+/* PSA's population, under the prices it explains.
+
+   A row per grade, the count right-aligned on tabular figures so the column
+   reads as a column. Grades PSA has certified none of are left out entirely
+   rather than printed as zeroes. */
+.pop-block {
+  margin: 1.1rem 0 0;
+}
+
+.pop-line {
+  margin: 0 0 0.5rem;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.pop-line strong {
+  font-family: var(--mono);
+  font-weight: 400;
+  color: var(--value);
+  font-variant-numeric: tabular-nums;
+}
+
+.pop-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pop-ladder li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--bg-surface);
+}
+
+.pop-grade {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.pop-count {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.pop-asof {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+}
+
+.graded-ladder {
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.graded-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.graded-row dt {
+  color: var(--ink-soft);
+  min-width: 7.5rem;
+  flex: none;
+}
+
+/* The dotted rule carries the eye across the gap to the figure. */
+.graded-row::before {
+  content: '';
+  order: 1;
+  flex: 1;
+  border-bottom: 1px dotted var(--border);
+  transform: translateY(-0.25rem);
+}
+
+.graded-row dd {
+  order: 2;
+  margin: 0;
+  color: var(--value);
+  font-variant-numeric: tabular-nums;
+}
+
+.cert-line {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.cert-line a {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+/* A ladder rung's sample size, trailing the figure. Quiet enough not to
+   compete with the money, loud enough that "1 sale" registers. */
+.graded-row dd {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.graded-n {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+
+/* The "/" badge advertises a keyboard shortcut. On a touch device there is no
+   keyboard to press it with, so it is just clutter taking width from the
+   search placeholder. */
+@media (hover: none) and (pointer: coarse) {
+  .search-hint {
+    display: none;
+  }
+}
+
+/* A mistyped URL used to render the bare words "Not Found", with no way back.
+   This page says what happened and offers the one thing that always works. */
+.not-found {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 6rem 1.5rem 8rem;
+  text-align: center;
+}
+
+.not-found-code {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+  margin-bottom: 1.25rem;
+}
+
+.not-found h1 {
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  margin-bottom: 1rem;
+}
+
+.not-found-note {
+  color: var(--ink-faint);
+  line-height: 1.7;
+  margin-bottom: 2.25rem;
+}
+
+.not-found-link {
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--ease), background var(--ease);
+}
+
+.not-found-link:hover {
+  border-color: var(--ink);
+  background: var(--bg-subtle);
+}
+
+/* What an entry is unsure about. Deliberately prominent rather than buried:
+   fifty-odd cards carry one, and a database of "firsts" that never admits
+   doubt is asking to be believed on faith. */
+/* A quiet panel, not a callout. The thick accent bar down the left edge
+   and the tinted fill made an open question look like a warning, and the
+   same shape appears in a thousand generated pages. The label already says
+   what it is. */
+.card-note {
+  margin: 1.1rem 0 1.4rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+}
+
+.card-note-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.card-note p {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ink-soft, var(--ink-faint));
+}
+
+/* A mark on the end of the tile's existing mono meta line, not a chip of its
+   own. See the note in index.tsx: at 116 of 289 tiles the chip was texture. */
+.card-tile .tile-note {
+  margin-left: 0.45rem;
+  color: var(--accent);
+}
+
+/* How the collection was built. Long-form, so it reads at a comfortable
+   measure rather than the full page width. */
+/* The site's one long read. It was 680px of --ink-faint, the token DESIGN.md
+   reserves for catalogue furniture, at about 80 characters a line. The card
+   pages already set prose at 65ch in --ink-soft; this now matches them. */
+.method-page {
+  max-width: calc(65 * var(--ch-sans));
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 2rem;
+}
+
+/* The back link's 3rem gap is right above a card, where it separates the
+   furniture from a photograph. Above a 3rem headline it just reads as a
+   missing paragraph. */
+.method-page .back-link {
+  margin-bottom: 1.5rem;
+}
+
+.method-page h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  /* The back link above already carries the space. */
+  margin: 0 0 1rem;
+}
+
+/* The gap above every amber heading. Margins collapse, so this single number
+   is also the gap under the lede and under the paragraph before it — which
+   is why tightening the lede alone never moved anything. */
+.method-page h2 {
+  margin: 1.9rem 0 0.7rem;
+  font-size: 1.05rem;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.method-page p {
+  line-height: 1.75;
+  color: var(--ink-soft);
+  margin-bottom: 1rem;
+}
+
+.method-page .method-lede {
+  font-size: 1.1rem;
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+}
+
+.method-page strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.method-page .not-found-link {
+  margin-top: 1.5rem;
+}
+
+.site-foot .foot-link {
+  color: var(--ink-faint);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.site-foot .foot-link:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* The checklist's value column. Right-aligned so the figures line up and can
+   be compared down the column, which is the whole point of a dense view. */
+.checklist .col-value {
+  /* shrink to its content so it is never the column that gets squeezed out */
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--value);
+}
+
+.checklist td.col-value .price-basis {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+
+/* The four tests, on the method page. Numbered because they are a sequence of
+   filters, not a list of considerations: an entry has to pass all four. */
+.rule-list {
+  margin: 1.2rem 0 1.6rem;
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.rule-list li {
+  line-height: 1.6;
+  padding-left: 0.35rem;
+}
+
+.rule-list strong {
+  color: var(--ink);
+}
+
+/* "Find one" — search links, deliberately not styled as buy buttons. This is
+   a reference site, not a shop, and the links go to a search rather than to
+   any seller it could be accused of favouring. */
+.buy-row {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+}
+
+.buy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 999px;
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.buy-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Affiliate disclosure under every eBay button (EPN terms). Small, but at
+   full muted contrast so it reads as information, not fine print. */
+.buy-disclosure {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+/* Phone page padding, last in the file on purpose.
+
+   .method-page and .detail-page declare their padding further up, and a media
+   query adds no specificity — so an override written earlier in the file loses
+   to the base rule no matter how narrow the screen. The same shadowing had the
+   masthead keeping 1.4rem of padding after it was told to take 0.5rem. */
+@media (max-width: 640px) {
+  .method-page {
+    padding: 1.1rem 1.25rem 1.5rem;
+  }
+
+  .detail-page {
+    padding: 1.1rem 1.25rem 1.5rem;
+  }
+}
+
+/* Phone checklist, last in the file for the same reason the page padding is.
+
+   .checklist and .col-value declare their sizes several hundred lines below
+   the media query that used to hold these rules, and a media query adds no
+   specificity — so the overrides lost and the table kept pushing the price
+   column off the screen. This is the third time that shape of bug has turned
+   up in this stylesheet; rules that must win now live at the end. */
+@media (max-width: 640px) {
+  .checklist {
+    font-size: 0.88rem;
+  }
+
+  /* 1rem each side of three columns is 96px of a 393px screen. */
+  .checklist th,
+  .checklist td {
+    padding: 0.6rem 0.5rem;
+  }
+
+  /* The character may wrap; the price may not — a range broken over two lines
+     reads as two prices. */
+  .checklist td:nth-child(2) {
+    white-space: normal;
+  }
+
+  .checklist .col-value {
+    font-size: 0.76rem;
+  }
+
+  /* The widest rows are not the longest names, they are the ones carrying a
+     basis chip beside the range: "GRADED $799 – $1,699". The chip sets the
+     table's width for every other row, and what it says is on the card's own
+     page, so it comes off here. */
+  .checklist td.col-value .price-basis {
+    display: none;
+  }
+
+  /* The toolbar is not sticky on a phone, so the header row would pin to the
+     top of the viewport on its own — except that the scroller below makes
+     this element a scrollport and the sticky never engages. That is the
+     trade: on a phone the table can be narrower than its own content and
+     has to scroll, and three columns headed YEAR / CHARACTER / VALUE are
+     readable without a pinned header anyway. */
+  .checklist th {
+    top: 0;
+  }
+
+  .checklist-wrap {
+    overflow-x: auto;
+    /* Without this, reaching the end of the table hands the gesture to the
+       page and the whole document slides sideways. */
+    overscroll-behavior-x: contain;
+  }
+
+  /* The gutter is the gutter on a phone too; it is already only 12px. */
+  .checklist-wrap {
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+
+  /* A tile insets its text 0.85rem on a phone, so the outer columns do too.
+     The :first-child selectors outrank the shorthand above whatever their
+     order, which is why they are restated here rather than left to it. */
+  .checklist th:first-child,
+  .checklist td:first-child {
+    padding-left: 0.85rem;
+  }
+
+  .checklist th:last-child,
+  .checklist td:last-child {
+    padding-right: 0.85rem;
+  }
+}
+
+/* Phone toolbar, last in the file so it wins.
+
+   Gallery/Checklist sits to the right of the tabs on a desktop. On a phone
+   the three pills already need two rows, and the toggle beside them squeezed
+   the widest pill until its count was clipped. It takes the next line
+   instead, still right-aligned, still above the thing it changes. */
+@media (max-width: 640px) {
+  .tabs-row {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.6rem 1.1rem 0;
+  }
+
+  .tabs-row .tabs {
+    flex: 1 1 100%;
+    /* All three on one line. They used to wrap onto two, which with the
+       view toggle below made three rows of pills before the search box. */
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  /* What pays for one line: a tighter pill. The labels are unchanged. */
+  .tabs .tab {
+    padding: 0.5rem 0.6rem;
+    gap: 0.35rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* Gallery/Checklist took its own row and sat right-aligned on it, which
+     left two thirds of that row empty and made the control look dropped
+     rather than placed. Full width instead: the row is spent either way,
+     and this is the choice the page is really about. */
+  .tabs-row-end {
+    flex: 1 1 100%;
+    margin-left: 0;
+    gap: 0.35rem;
+  }
+
+  .tabs-row .view-toggle {
+    margin-left: 0;
+    display: flex;
+    flex: 1 1 auto;
+  }
+
+  /* Random keeps its label but gives the rest of the line to the toggle,
+     which is the choice the page is actually about. */
+  .random-btn {
+    flex: none;
+    padding: 0.55rem 0.7rem;
+    letter-spacing: 0.04em;
+  }
+
+  .tabs-row .view-toggle button {
+    flex: 1 1 0;
+    padding-block: 0.55rem;
+  }
+}
+
+/* Phone card page, last in the file so it wins.
+
+   Same spacing pass as the gallery: the sections were set for a desktop
+   column and each heading carried 2.5rem above it, which on a phone is a
+   quarter of the screen spent on gaps between things that belong together. */
+@media (max-width: 640px) {
+  .detail-layout {
+    gap: 1.4rem;
+  }
+
+  .card-note {
+    margin: 1.1rem 0 1.4rem;
+  }
+}
+
+/* Opening a card, without it feeling like leaving the collection.
+
+   The complaint this answers is about flow: click a card and the gallery is
+   gone, and coming back feels like starting again. It is not really about
+   where the content lives — a card page is two screens of reading on a
+   desktop and three and a half on a phone, which is an article and not a
+   panel — it is about the cut between the two.
+
+   So the page still changes, the URL is still the card's own, and all 331
+   pages stay prerendered and shareable. What changes is that the thumbnail
+   you clicked grows into the photograph on the page you land on, and the
+   rest cross-fades around it. Nothing else about the navigation moves;
+   scroll position on the way back was already restored.
+
+   Browsers without view transitions get exactly what they get today, which
+   is why this is worth trying before anything more invasive. */
+.card-tile.is-opening .tile-thumb img,
+.detail-layout .card-photos img {
+  view-transition-name: card-hero;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+}
+
+::view-transition-group(card-hero) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* Anyone who asked for less movement gets the navigation they have today. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The peek panel — a summary beside the grid, not the card page in a drawer.
+
+   Not modal: the gallery behind it stays live and clickable, so clicking
+   another tile swaps what is in here. That is the whole point of it — going
+   through twenty cards without leaving the grid, which is what the card page
+   cannot do however fast it loads.
+
+   The page narrows rather than the panel covering it, so the toolbar, the
+   grid and the footer all keep their full content. Desktop only: below
+   1024px a panel wide enough to say anything is the whole screen, which is
+   the page that already exists. */
+.peek {
+  position: fixed;
+  inset-block: 0;
+  right: 0;
+  /* Between the fixed header (30) and the full-entry overlay (40). The
+     panel runs the whole height of the window and the body is already inset
+     by its width, so nothing in the header ends up underneath it. */
+  z-index: 35;
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Vibrancy, which is the one place this site has it. A sidebar that sits
+     over the thing it describes reads better when the thing is still faintly
+     there — it is why the grid behind stays live at all. The solid fallback
+     is first for anything that cannot blur. */
+  /* Opaque. It used to be 82% with a blur, back when the page narrowed to
+     make room; now the grid runs underneath (see the has-peek rule further
+     down), and card art showed through behind the panel's text, so the copy
+     looked as if it spilled into the grid. The blur stays for the edge. */
+  background: var(--bg-surface);
+  /* One filter function, deliberately. The CSS minifier joins a list of
+     them without the space between — blur(26px)saturate(150%) — which is
+     unparseable, so the browser drops the whole declaration and there is no
+     blur at all. A single function has no space to lose. */
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  box-shadow: -1px 0 0 var(--border), -30px 0 70px rgba(0, 0, 0, 0.5);
+  animation: peek-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes peek-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+html.has-peek body {
+  padding-right: 380px;
+}
+
+/* The bar the way out lives on, and the one badge worth carrying up here. */
+.peek-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem 0.35rem;
+  background: inherit;
+}
+
+/* An arrow, not a cross: the panel came in from the right and this sends it
+   back. Quiet until you go near it, the way a sidebar control is. */
+.peek-dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease), transform var(--ease);
+}
+
+.peek-dismiss:hover {
+  background: var(--bg-subtle);
+  color: var(--ink);
+  transform: translateX(2px);
+}
+
+.peek-dismiss:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.peek-badge {
+  margin-left: auto;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* The card takes whatever the panel has spare. On a tall window that means
+   a big photograph rather than a big gap, which is the right answer to
+   "there is dead space here": fill it with the thing being looked at. */
+/* The photograph holds still.
+   
+   Every card image is the same 800x1120, and the art measured 480x343 on
+   every roll — but its TOP moved by up to 122px, which is what reads as the
+   pictures being different sizes. The stage used to take whatever height the
+   panel had left over, and the body below it swings from 180px to 303px as
+   set lines wrap and the optional rows (PSA graded, Franchise rank, Still
+   unresolved) come and go. A taller body meant a shorter stage, and with the
+   art pinned to the stage's bottom edge it got shoved up by exactly that
+   much. Roll through ten cards and the picture hops around the panel.
+   
+   So the stage no longer flexes. Its height comes from the art, the art's
+   height comes from the viewport, and neither has anything to do with how
+   much text is underneath. The body takes the remainder and the panel
+   scrolls on the longest entries, which is the right thing to give up: text
+   that moves is normal, a photograph that moves is not. */
+.peek-stage {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: end center;
+  /* Reserved whether or not Back is showing, so it costs no movement when
+     it appears on the second roll. */
+  padding: 2.1rem 1rem 0;
+}
+
+.peek-art {
+  display: block;
+  /* Height first, width derived. The other way round the art would track
+     the panel's width, which is fixed anyway, and give up the one lever that
+     keeps the whole panel on screen without scrolling on a short window. */
+  height: min(28rem, 50vh);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 5 / 7;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--bg-page);
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.6));
+}
+
+.peek-art.no-card-art {
+  /* The base rule is `position: absolute; inset: 0`, for the card page where
+     it fills a positioned frame. The stage became positioned when Back moved
+     into it, so here that pinned the placeholder to the stage's padding box
+     and it sat 33px above where every photograph sits. It is a grid item
+     like the image is. */
+  position: static;
+  width: auto;
+  display: grid;
+  place-content: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.peek-body {
+  flex: none;
+  padding: 0.75rem 1rem 0;
+}
+
+.peek-body .franchise {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  margin-bottom: 0.3rem;
+}
+
+.peek-body h2 {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 0.45rem;
+}
+
+.peek-body h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* In full, not clamped: the set line is the identifier, and the reason to
+   open this panel rather than read the tile. */
+.peek-set {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin-bottom: 0.75rem;
+}
+
+/* The measurable facts, each on its own rule. The panel used to stop after
+   the button and leave a third of itself empty. */
+.peek-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border-block: 1px solid var(--border);
+}
+
+.peek-facts > div {
+  padding: 0.5rem 0.1rem 0.55rem;
+  background: var(--bg-surface);
+  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+}
+
+.peek-facts > div:nth-child(odd):last-child,
+.peek-facts .peek-fact-wide {
+  grid-column: 1 / -1;
+}
+
+.peek-facts dt {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.22rem;
+}
+
+/* A dd carries a 40px indent by default, which left every value sitting
+   out of line with the label above it. */
+.peek-facts dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.peek-facts .peek-lists {
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.peek-facts .peek-price {
+  color: var(--value);
+}
+
+.peek-facts .peek-open-question {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+/* Pinned to the bottom of the panel, which is what closes the gap under a
+   short entry: the body takes the slack rather than the panel ending early. */
+.peek-foot {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem 0.9rem;
+  background: inherit;
+}
+
+.peek-open {
+  flex: 1;
+  text-align: center;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border-control);
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--ease), background var(--ease);
+}
+
+.peek-open:hover {
+  border-color: var(--ink);
+  background: var(--bg-subtle);
+}
+
+/* Which row the panel is about. The hover rule lives later in the file and
+   would otherwise win, so this carries the same weight as the row it marks. */
+.checklist tbody tr.is-peeked,
+.checklist tbody tr.is-peeked:hover {
+  background: var(--bg-subtle);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.checklist tbody tr.is-peeked .row-link {
+  color: var(--accent);
+}
+
+/* Which tile the panel is about. */
+.card-tile.is-peeked {
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+@media (max-width: 1023px) {
+  .peek {
+    display: none;
+  }
+
+  html.has-peek body {
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek {
+    animation: none;
+  }
+}
+
+/* A whole card entry, over the grid, without leaving it.
+
+   The gallery stays mounted underneath — that is the point — so closing this
+   lands exactly where you were with no scroll restoration involved, and the
+   pager inside it swaps the card under the overlay rather than navigating.
+   What it shows is components/CardDetail, the same component the card's own
+   page renders. One implementation of an entry in two places; the moment
+   there are two, they drift, and four pages here once ended up describing
+   photographs that had been replaced.
+
+   The card's own URL is still the canonical one and still prerendered. This
+   is ?card= on the gallery, which the back button undoes for free.
+
+   Below 1024px it does not exist: an overlay that covers the whole screen
+   is the page, and the page is better at being the page. */
+.overlay-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: start center;
+  padding: 3vh 1.5rem;
+  background: rgba(0, 0, 0, 0.72);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: overlay-fade 180ms var(--ease);
+}
+
+@keyframes overlay-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.overlay-sheet {
+  position: relative;
+  width: min(1000px, 100%);
+  background: var(--bg-page);
+  box-shadow: 0 0 0 1px var(--border), 0 40px 100px rgba(0, 0, 0, 0.7);
+  animation: overlay-rise 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes overlay-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The sheet carries the page's own padding, so the component inside needs
+   none of its own and the back link it draws is redundant here. */
+.overlay-sheet .detail-page {
+  padding: 2rem 2.25rem 2.5rem;
+}
+
+.overlay-sheet .back-link {
+  display: none;
+}
+
+.overlay-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.1rem;
+  z-index: 1;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--border-control);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.overlay-close:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.overlay-waiting {
+  min-height: 60vh;
+}
+
+/* The page behind must not scroll with the overlay. */
+html.has-overlay body {
+  overflow: hidden;
+}
+
+@media (max-width: 1023px) {
+  .overlay-scrim {
+    display: none;
+  }
+
+  html.has-overlay body {
+    overflow: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-scrim,
+  .overlay-sheet {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Contribute
+
+   The form is the only place on the site a visitor types something that is
+   not a search, so it borrows the method page's measure and the toolbar's
+   control styling rather than inventing a third look.
+   --------------------------------------------------------------------------- */
+
+.contribute-form {
+  max-width: 44rem;
+  margin-top: 2rem;
+  display: grid;
+  gap: 1.4rem;
+}
+
+.contribute-kinds {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.6rem;
+}
+
+.contribute-kinds legend {
+  padding: 0 0 0.7rem;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.kind-option {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border-control);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    background var(--ease);
+}
+
+.kind-option:hover {
+  border-color: var(--ink-faint);
+}
+
+/* The radio itself is the accessible control and stays focusable; it is just
+   not what anyone needs to aim at when the whole card is the target. */
+.kind-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kind-option:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.kind-option.on {
+  border-color: var(--ink);
+  background: var(--bg-subtle);
+}
+
+.kind-label {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.kind-option.on .kind-label {
+  color: var(--ink);
+}
+
+.kind-blurb {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.contribute-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.contribute-field > span:first-child {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.field-required,
+.field-optional {
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+
+.field-required {
+  color: var(--accent, var(--ink));
+}
+
+.field-optional {
+  opacity: 0.6;
+}
+
+.field-hint {
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.contribute-field input[type='text'],
+.contribute-field input[type='email'],
+.contribute-field textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  /* Textareas resize down to nothing and sideways out of the column by
+     default; vertical only, and never below the rows asked for. */
+  resize: vertical;
+}
+
+.contribute-field input:focus-visible,
+.contribute-field textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.contribute-field input[type='file'] {
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.contribute-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.contribute-submit {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.contribute-submit button,
+.contribute-again {
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg-page);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.contribute-submit button[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.contribute-again {
+  margin-top: 1rem;
+  background: transparent;
+  color: var(--ink);
+}
+
+.contribute-error {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.contribute-sent {
+  max-width: 44rem;
+  margin-top: 2rem;
+  padding: 1.6rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+
+.contribute-sent h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+}
+
+.contribute-sent p {
+  margin: 0;
+  max-width: calc(55 * var(--ch-sans));
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+/* The last line of a card entry. */
+.entry-challenge {
+  margin: 2rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.entry-challenge a {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.entry-challenge a:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .contribute-pair {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+}
+
+/* The Tally embed. The form inside wears Tally's styling; what this can do is
+   give it FRC's measure and keep it off the page edges. */
+.tally-wrap {
+  max-width: 44rem;
+  margin-top: 1.6rem;
+}
+
+.tally-wrap iframe {
+  display: block;
+  width: 100%;
+  min-height: 34rem;
+  border: 0;
+  /* Tally's embed renders on a transparent background, so the page's own
+     surface shows through and the form sits on FRC rather than on white. */
+  color-scheme: normal;
+}
+
+.tally-foot {
+  margin: 1.2rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+  max-width: calc(55 * var(--ch-sans));
+  color: var(--ink-faint);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+/* Back, in the reserved strip above the photograph. Shown only once Random
+   has been rolled twice, because until then there is nothing behind you. */
+.peek-back {
+  position: absolute;
+  top: 0.15rem;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition:
+    color var(--ease),
+    border-color var(--ease);
+}
+
+.peek-back:hover {
+  color: var(--ink);
+  border-color: var(--border-control);
+}
+
+/* ---------------------------------------------------------------------------
+   Card photographs
+
+   One picture is the normal case and costs nothing: .card-photos without
+   .has-more is a bare wrapper round the same <img> that was here before.
+   --------------------------------------------------------------------------- */
+
+.card-photos img {
+  /* Inherits the 5:7 frame, border and object-fit from .detail-layout img.
+     A supporting photograph keeps its own shape and is letterboxed into that
+     frame, so stepping through eight pictures of different proportions never
+     resizes the box or moves the text beside it. */
+  display: block;
+}
+
+.photo-controls {
+  margin-top: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.photo-step {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border: 1px solid var(--border-control);
+  border-radius: 7px;
+  background: var(--bg-surface);
+  color: var(--ink-faint);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--ease),
+    border-color var(--ease);
+}
+
+.photo-step:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.photo-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.photo-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--border-control);
+  cursor: pointer;
+  transition:
+    background var(--ease),
+    transform var(--ease);
+}
+
+.photo-dot:hover {
+  background: var(--ink-faint);
+}
+
+.photo-dot.on {
+  background: var(--ink);
+  transform: scale(1.25);
+}
+
+/* Two lines' worth of height is reserved, because the captions differ in
+   length and the controls above them must not jump as you step through. */
+.photo-caption {
+  margin: 0.55rem 0 0;
+  min-height: 2.6em;
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+/* The captions share one grid cell (see CardPhotos): the ghosts give the
+   cell its height and are never seen; the live caption is drawn over them. */
+.photo-caption-cell {
+  display: grid;
+  margin-top: 0.55rem;
+}
+
+.photo-caption-cell > .photo-caption {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.photo-caption-ghost {
+  visibility: hidden;
+}
+
+.photo-count {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-dot {
+    transition: background var(--ease);
+  }
+
+  .photo-dot.on {
+    transform: none;
+  }
+}
+
+/* Sits in the same reserved strip as Back, at the other end. */
+.peek-photo-count {
+  position: absolute;
+  top: 0.45rem;
+  right: 1rem;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------------------------------------------------------------------------
+   Back to top
+   --------------------------------------------------------------------------- */
+
+.to-top {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  /* Under the peek and the overlay, above everything on the page itself. */
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(0.5rem);
+  pointer-events: none;
+  transition:
+    opacity 180ms var(--ease-out, ease),
+    transform 180ms var(--ease-out, ease),
+    color var(--ease),
+    border-color var(--ease);
+}
+
+.to-top.is-shown {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.to-top:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+/* It sits in the bottom-right corner, which is where the peek panel is. */
+html.has-peek .to-top {
+  right: calc(380px + 1.25rem);
+}
+
+@media (max-width: 640px) {
+  .to-top-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .to-top {
+    padding: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .to-top {
+    transition:
+      opacity 180ms linear,
+      color var(--ease);
+    transform: none;
+  }
+
+  .to-top.is-shown {
+    transform: none;
+  }
+}
+
+/* The compacted header.
+
+   Set by the root layout once the page has scrolled. The full lockup gets
+   the top of the page; everything after it gets the wordmark, which costs
+   about a third of the height and says the same thing. */
+.site-header.is-stuck {
+  padding: 0.5rem 0 0.55rem;
+}
+
+.site-header.is-stuck .masthead-full {
+  display: none;
+}
+
+.site-header.is-stuck .masthead-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.site-header.is-stuck .masthead-mark {
+  width: 30px;
+}
+
+.site-header.is-stuck .masthead-wordmark {
+  font-size: 1rem;
+}
+
+/* The lockup and the link sit on one line when compacted, rather than the
+   link dropping below a wordmark a third of its old height. */
+.site-header.is-stuck .masthead-row {
+  align-items: center;
+}
+
+/* No transition on the padding. The height is measured and published to
+   --header-h, which the toolbar pins itself to; animating it meant the
+   observer reported a mid-animation number and the toolbar sat 15px below
+   the header with the grid showing through the gap. The swap is one frame
+   and reads as a swap, which is what it is. */
+
+/* A list has no figure for this card: its only price is a graded sale, and
+   that belongs on the entry where the grade can be named. */
+.price-none {
+  color: var(--ink-faint);
+}
+
+/* The eggs page */
+
+.egg-list {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  max-width: 44rem;
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  border-block: 1px solid var(--border);
+}
+
+.egg-list li {
+  padding: 1rem 0.2rem;
+  background: var(--bg-page);
+}
+
+.egg-list h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.egg-what {
+  margin: 0.3rem 0 0;
+  max-width: calc(55 * var(--ch-sans));
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.egg-keys {
+  margin: 0.55rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.egg-keys code {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.egg-foot {
+  margin-top: 1.5rem;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+}
+
+/* The two legal documents. Long prose, read once, so they take the method
+   page's measure and nothing else. */
+.legal-page h2 {
+  margin: 2.2rem 0 0;
+  font-size: 1.15rem;
+}
+
+.legal-page h3 {
+  margin: 1.6rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.legal-page p,
+.legal-page li {
+  max-width: calc(68 * var(--ch-sans));
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+
+.legal-page p {
+  margin: 0.8rem 0 0;
+}
+
+.legal-page ul {
+  margin: 0.8rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.legal-page li {
+  margin-bottom: 0.5rem;
+}
+
+.legal-updated {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------------------------
+   Headshots
+
+   A round face before the name. The file is already a circle with a
+   transparent corner, so this only sizes it and gives it the hairline every
+   other surface on the page has.
+   --------------------------------------------------------------------------- */
+
+.head {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  /* A ring, not a shadow: it is a boundary, and a shadow on a 28px circle
+     reads as a smudge. */
+  box-shadow: 0 0 0 1px var(--border-control);
+  background: var(--bg-subtle);
+}
+
+.tile-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The name keeps its own clamp; the head does not shrink with it. */
+.tile-name > span {
+  min-width: 0;
+}
+
+.checklist .row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.checklist .head {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 640px) {
+  .tile-name .head {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* .card-tile img is the card photograph's rule: absolute, inset 0, full
+   size, padded, with a drop shadow. It outranks .head on specificity, and
+   the headshot inside the tile's name came out the size of the whole tile.
+   Everything it sets is put back here. */
+.card-tile .head {
+  position: static;
+  inset: auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  object-fit: cover;
+  filter: none;
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .card-tile .head {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* The space a headshot would take, kept where there is none. Nothing drawn:
+   a placeholder circle on 98 rows would read as 98 missing pictures. */
+.head-empty {
+  display: inline-block;
+  box-shadow: none;
+  background: none;
+}
+
+/* ===========================================================================
+   The toolbar, rebuilt
+
+   Asked for: the search and filter bar, "think Apple". What that means here
+   is the shape and treatment of the controls, not the brand. The colours,
+   the three faces and the ruled-catalogue layout stay; what changes is that
+   every control was an uppercase Space Mono word above a bordered box, and
+   none of them is now.
+
+     - Filled, not outlined. A soft fill reads as a control; a hairline box
+       reads as a form field from 2009.
+     - Inter in sentence case. Space Mono stays where DESIGN.md puts it, on
+       catalogue data: years, prices, counts.
+     - Labels inside the control, not stacked above it as eyebrows.
+     - Drawn icons, one stroke weight, rather than a "/" and a system arrow.
+     - One segmented control for the view, with a thumb that slides.
+
+   Scoped under .toolbar so it wins over the original rules without
+   !important; those rules still set the parts this does not touch.
+   =========================================================================== */
+
+.toolbar {
+  --ctl-h: 2.25rem;
+  --ctl-fill: rgba(255, 255, 255, 0.06);
+  --ctl-fill-hover: rgba(255, 255, 255, 0.09);
+  --ctl-radius: 10px;
+}
+
+/* --- The lists --------------------------------------------------------- */
+
+.toolbar .tab {
+  height: var(--ctl-h);
+  padding: 0 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ctl-fill);
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.005em;
+}
+
+.toolbar .tab:hover {
+  background: var(--ctl-fill-hover);
+  color: var(--ink);
+}
+
+.toolbar .tab.active {
+  background: var(--ink);
+  color: var(--bg-page);
+}
+
+/* The count is data, so it keeps the catalogue face, quieter. */
+.toolbar .tab-count {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.toolbar .tab.active .tab-count {
+  opacity: 0.55;
+}
+
+/* --- Search ------------------------------------------------------------ */
+
+.toolbar .search-control {
+  flex: 1 1 18rem;
+}
+
+.toolbar .search-field {
+  display: flex;
+  align-items: center;
+}
+
+.toolbar .search-icon {
+  position: absolute;
+  left: 0.8rem;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.toolbar .search-input {
+  height: var(--ctl-h);
+  padding: 0 2.4rem 0 2.25rem;
+  border: 0;
+  border-radius: var(--ctl-radius);
+  background: var(--ctl-fill);
+  font-size: 0.92rem;
+  /* The fill brightens and a ring appears on focus; no border appears from
+     nowhere and shifts the text by a pixel. */
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background var(--ease),
+    box-shadow var(--ease);
+}
+
+.toolbar .search-input:hover {
+  background: var(--ctl-fill-hover);
+}
+
+.toolbar .search-input:focus-visible {
+  outline: none;
+  background: var(--ctl-fill-hover);
+  box-shadow:
+    inset 0 0 0 1px rgba(247, 183, 13, 0.55),
+    0 0 0 3px rgba(247, 183, 13, 0.16);
+}
+
+.toolbar .search-input::placeholder {
+  color: var(--ink-faint);
+}
+
+/* The browser's own cancel button, which the reset hides on some engines
+   and not on others. There is one clear button now, and it is drawn. */
+.toolbar .search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.toolbar .search-hint {
+  right: 0.55rem;
+  min-width: 1.35rem;
+  padding: 0.05rem 0.35rem;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.toolbar .search-clear {
+  position: absolute;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--ease);
+}
+
+.toolbar .search-clear:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* --- The two selects, label inside the pill ---------------------------- */
+
+.toolbar .pill-select {
+  position: relative;
+  gap: 0;
+  height: var(--ctl-h);
+  padding-left: 0.85rem;
+  border-radius: 999px;
+  background: var(--ctl-fill);
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink-faint);
+  transition: background var(--ease);
+}
+
+.toolbar .pill-select:hover {
+  background: var(--ctl-fill-hover);
+}
+
+.toolbar .pill-select:focus-within {
+  box-shadow: 0 0 0 3px rgba(247, 183, 13, 0.16), inset 0 0 0 1px rgba(247, 183, 13, 0.55);
+}
+
+/* "Universe" then the value, as one phrase: Universe · All (294). */
+.toolbar .pill-label::after {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+}
+
+.toolbar .pill-select select {
+  height: 100%;
+  padding: 0 2rem 0 0;
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  background-position: right 0.85rem center;
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.toolbar .pill-select select:focus-visible {
+  outline: none;
+}
+
+/* --- Gallery / checklist: a segmented control -------------------------- */
+
+.toolbar .view-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  height: var(--ctl-h);
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ctl-fill);
+  overflow: visible;
+}
+
+/* The thumb. One element that moves, so the selection travels between the
+   two halves instead of switching off in one place and on in another. */
+.toolbar .view-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--ink);
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.toolbar .view-toggle[data-view='checklist']::before {
+  transform: translateX(100%);
+}
+
+.toolbar .view-toggle button {
+  position: relative;
+  z-index: 1;
+  padding: 0 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: color 200ms ease;
+}
+
+.toolbar .view-toggle button.on {
+  background: transparent;
+  color: var(--bg-page);
+}
+
+.toolbar .view-toggle button:not(.on):hover {
+  color: var(--ink);
+}
+
+/* --- Random ------------------------------------------------------------ */
+
+.toolbar .random-btn {
+  height: var(--ctl-h);
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ctl-fill);
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.toolbar .random-btn:hover {
+  background: var(--ctl-fill-hover);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+/* Press feedback, the same on every control in the bar. */
+.toolbar .tab:active,
+.toolbar .random-btn:active,
+.toolbar .view-toggle button:active,
+.toolbar .search-clear:active {
+  transform: scale(0.96);
+}
+
+/* --- The count of what a filter left ----------------------------------- */
+
+.toolbar .result-count {
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+
+/* --- Phone ------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .toolbar {
+    --ctl-h: 2.4rem;
+  }
+
+  .toolbar .tab {
+    padding: 0 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  .toolbar .filters-toggle {
+    height: var(--ctl-h);
+    padding: 0 0.9rem;
+    border: 0;
+    background: var(--ctl-fill);
+    font-family: var(--sans);
+    font-size: 0.84rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ink-soft);
+  }
+
+  .toolbar .pill-select {
+    flex: 1 1 calc(50% - 0.25rem);
+  }
+
+  .toolbar .pill-select select {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbar .view-toggle::before {
+    transition: none;
+  }
+
+  .toolbar .tab:active,
+  .toolbar .random-btn:active,
+  .toolbar .view-toggle button:active,
+  .toolbar .search-clear:active {
+    transform: none;
+  }
+}
+
+/* Phone, continued.
+
+   Four lists do not fit on one 375px row, and the Pokemon pill ran off the
+   edge. A row that runs off the screen reads as a row that ends, which is
+   why the old rule refused to scroll it, so it wraps instead: two and two,
+   each pill taking its share of the line. */
+@media (max-width: 640px) {
+  .toolbar .tabs-row .tabs {
+    flex-wrap: wrap;
+  }
+
+  .toolbar .tabs .tab {
+    flex: 1 1 calc(50% - 0.35rem);
+    justify-content: center;
+  }
+
+  /* The old mobile rule shrank every control label to 0.6rem uppercase.
+     Inside a pill that floated the word above its own value. */
+  .toolbar .pill-select .pill-label {
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* width: 100% (from the old phone rule, and the one above) made the select
+     claim the whole pill and shoved its own label up out of line. It takes
+     what is left after the label instead. */
+  .toolbar .pill-select {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .toolbar .pill-select select {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .toolbar .pill-select .pill-label {
+    flex: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Nothing in the controls or the checklist changes width between lists.
+
+   The search box, the filter pills and the table columns all sized
+   themselves to their content, so moving from Rookies (294) to Trading Card
+   Games (20) shrank the Universe pill and nudged the search box, and the
+   checklist re-laid itself out around whichever name was longest. Fixed
+   widths on desktop; on a phone they already fill their row.
+   --------------------------------------------------------------------------- */
+
+@media (min-width: 641px) {
+  .toolbar .search-control {
+    flex: 0 0 22rem;
+    max-width: 22rem;
+  }
+
+  .toolbar .pill-select {
+    flex: 0 0 auto;
+  }
+
+  .toolbar .pill-select.w-universe {
+    width: 15rem;
+  }
+
+  .toolbar .pill-select.w-sort {
+    width: 13.5rem;
+  }
+
+  .toolbar .pill-select.w-dex {
+    width: 9.5rem;
+  }
+
+  .toolbar .pill-select select {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+}
+
+.checklist {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.checklist col.w-year {
+  width: 5.5rem;
+}
+
+.checklist col.w-name {
+  width: 17rem;
+}
+
+.checklist col.w-universe {
+  width: 12rem;
+}
+
+.checklist col.w-value {
+  width: 9.5rem;
+}
+
+.checklist td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------------------
+   Uncarded Pokémon
+
+   A tile that belongs in the grid without pretending to be a card: the
+   official artwork sits on the tile's own surface, smaller than a card would,
+   and the frame says plainly that no card has been identified. It is a
+   button, not a link, because there is no page behind it.
+   --------------------------------------------------------------------------- */
+
+.dex-tile {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: none), (max-width: 1023px) {
+  .dex-tile {
+    cursor: default;
+  }
+}
+
+.dex-tile .tile-thumb {
+  display: grid;
+  place-items: center;
+}
+
+.card-tile .dex-art,
+.dex-peek-art img {
+  position: static;
+  width: 62%;
+  height: auto;
+  padding: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+}
+
+.dex-uncarded {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.7rem;
+  text-align: center;
+  color: var(--ink-faint);
+  font-family: var(--sans);
+  font-size: 0.72rem;
+}
+
+.dex-peek-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+}
+
+.dex-peek-art img {
+  width: 70%;
+}
+
+/* A checklist row with nothing to open: a button styled as the row link. */
+.row-link-plain {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.peek-open-none {
+  color: var(--ink-faint);
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Pokémon official artwork is a full figure on transparency, not a cut
+   circle, so the headshot frames it on the surface colour. */
+.head[src*='/cards/pokemon/'] {
+  object-fit: contain;
+  background: var(--bg-subtle);
+}
+
+/* A label and its value are one phrase and stay on one line. "Pokédex order"
+   is long enough that the Sort label wrapped above it. */
+.toolbar .pill-select {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.toolbar .pill-select .pill-label {
+  flex: none;
+}
+
+/* ===========================================================================
+   The header, as one continuous movement
+
+   --he is the header's whole height and never changes. --hc is the strip of
+   it that stays on screen: the bar. Sticky with top set to (hc - he), the
+   header slides up under its own edge as the page scrolls until only the
+   bar is showing, and then holds. Because the box never changes size, the
+   page under it never moves; the only thing that changes frame to frame is
+   the logo's transform and the definition's opacity, set by the root layout
+   in step with the scroll position.
+
+   The toolbar pins itself to the bar's height, which is a constant now, so
+   there is nothing to measure.
+   =========================================================================== */
+
+:root {
+  --he: 188px;
+  --hc: 60px;
+  /* How tall the logo is once it reaches the bar. */
+  --logo-compact: 28px;
+  /* The status bar and Dynamic Island on an iPhone; 0 everywhere else. */
+  --sat: env(safe-area-inset-top, 0px);
+  /* What the header leaves on screen once pinned: the bar, plus the strip
+     above it that it keeps clear of the Dynamic Island. */
+  --header-h: calc(var(--hc) + var(--sat));
+}
+
+#root .site-header.site-header {
+  position: sticky;
+  /* Pins below the Dynamic Island rather than under it. */
+  top: calc(var(--hc) - var(--he) + var(--sat));
+  height: var(--he);
+  padding: 0;
+  z-index: 30;
+  background: var(--bg-page);
+}
+
+.mast-inner {
+  position: relative;
+  /* The same measure as the toolbar under it, so the logo lands on the same
+     left edge as the first pill. */
+  max-width: 1200px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 1.35rem 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* One lockup. Laid out large and centred; moved into the bar by transform
+   alone, from the top-left corner, so the arithmetic is the same on every
+   width. */
+.mast-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--ink);
+  text-decoration: none;
+  transform-origin: 0 0;
+}
+
+.mast-mark {
+  width: 74px;
+  height: auto;
+  flex: none;
+}
+
+.mast-wordmark {
+  font-family: var(--display);
+  font-size: 2.6rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.mast-desc {
+  margin: 0.7rem 0 0;
+  max-width: calc(52 * var(--ch-sans));
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+/* The bar: the strip of the header that stays. Its left end is where the
+   logo arrives; the right end carries the one link. */
+.mast-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--hc);
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.mast-bar a {
+  pointer-events: auto;
+}
+
+/* The brand ramp sits on the bar's bottom edge, which is the header's. */
+#root .site-header.site-header::after {
+  bottom: 0;
+  /* Still full bleed when #root is inset from a landscape notch. */
+  left: calc(-1 * env(safe-area-inset-left, 0px));
+  right: calc(-1 * env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 640px) {
+  :root {
+    --he: 148px;
+    --hc: 52px;
+    --logo-compact: 24px;
+  }
+
+  .mast-inner {
+    padding: 1rem 1.1rem 0;
+  }
+
+  .mast-mark {
+    width: 52px;
+  }
+
+  .mast-wordmark {
+    font-size: 1.85rem;
+  }
+
+  .mast-desc {
+    margin-top: 0.45rem;
+    font-size: 0.86rem;
+    max-width: calc(34 * var(--ch-sans));
+  }
+
+  .mast-bar {
+    padding: 0 1.1rem;
+  }
+
+  /* On a phone the bar is narrow; the link keeps its words but drops the
+     arrow's worth of tracking so it fits beside the logo. */
+  .mast-bar .rule-link {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* Larger at the top of the page, as asked. The header grows to hold it; the
+   bar it arrives in is the same 60px. */
+:root {
+  --he: 214px;
+}
+
+.mast-mark {
+  width: 104px;
+}
+
+.mast-wordmark {
+  font-size: 3.4rem;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --he: 160px;
+  }
+
+  .mast-mark {
+    width: 60px;
+  }
+
+  .mast-wordmark {
+    font-size: 2.05rem;
+  }
+}
+
+/* Card pages used to hide this link, when their header was the compact one
+   and had no room. The header is the same on every page now, and the bar has
+   room for it. */
+#root:has(.detail-page) .mast-bar .rule-link {
+  display: inline-block;
+}
+
+/* ---------------------------------------------------------------------------
+   What each list is: a tooltip on the pill
+
+   Left-aligned to the pill rather than centred on it, so the first one does
+   not run off the left edge of the screen. A short delay before it appears,
+   none before it goes, so sweeping the pointer along the row does not flash
+   four of them.
+   --------------------------------------------------------------------------- */
+
+.toolbar .tab {
+  position: relative;
+}
+
+.tab-tip {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 45;
+  width: max-content;
+  max-width: 17rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-control);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    visibility 0s linear 120ms;
+}
+
+.toolbar .tab:hover .tab-tip,
+.toolbar .tab:focus-visible .tab-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 160ms ease 350ms,
+    transform 160ms ease 350ms,
+    visibility 0s linear 350ms;
+}
+
+/* The phone's line under the pills. Hidden wherever hover exists. */
+.tab-caption {
+  display: none;
+}
+
+@media (hover: none) {
+  .tab-tip {
+    display: none;
+  }
+
+  .tab-caption {
+    display: block;
+    flex: 1 1 100%;
+    order: 1;
+    margin: 0;
+    color: var(--ink-faint);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .tabs-row-end {
+    order: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-tip,
+  .toolbar .tab:hover .tab-tip,
+  .toolbar .tab:focus-visible .tab-tip {
+    transform: none;
+  }
+}
+
+/* The "i" on each list pill: there is a definition behind it. */
+.tab-info {
+  flex: none;
+  margin-left: -0.15rem;
+  opacity: 0.45;
+  transition: opacity var(--ease);
+}
+
+.toolbar .tab:hover .tab-info,
+.toolbar .tab:focus-visible .tab-info {
+  opacity: 0.9;
+}
+
+/* No hover on a touch screen, so nothing to promise there. */
+@media (hover: none) {
+  .tab-info {
+    display: none;
+  }
+}
+
+/* Send a correction: in the bar on every page, and beside the universe on
+   each card. An outlined pill in the accent, so it reads as an action
+   rather than one more caption. */
+.fix-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.fix-link:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: var(--accent);
+}
+
+.fix-link[aria-current='page'] {
+  color: var(--ink-faint);
+  border-color: var(--border);
+  pointer-events: none;
+}
+
+.fix-short {
+  display: none;
+}
+
+.mast-bar {
+  gap: 1.1rem;
+}
+
+.detail-info .franchise-row {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.detail-info .franchise-row .franchise {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .mast-bar {
+    gap: 0.6rem;
+  }
+
+  .mast-bar .fix-link {
+    min-height: 1.75rem;
+    padding: 0 0.65rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+  }
+
+  .mast-bar .fix-long {
+    display: none;
+  }
+
+  .mast-bar .fix-short {
+    display: inline;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The empty card: a Pokémon whose card is named but not photographed
+
+   Its artwork, centred in the card's frame and in black and white, on every
+   surface that shows one: a full card tile, a Pokédex tile, the peek panel
+   and the card page. Colour is kept for cards that exist in the photograph;
+   a grey figure reads at once as "the card is not here yet". The tile's
+   5:7 box is reserved before the artwork loads, so nothing moves when it
+   arrives.
+   --------------------------------------------------------------------------- */
+
+.card-tile .tile-thumb:has(> .dex-art) {
+  display: grid;
+  place-items: center;
+}
+
+.card-tile .dex-art,
+.dex-peek-art img,
+.dex-card-art .dex-art {
+  filter: grayscale(1) contrast(0.95) brightness(0.92) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+  aspect-ratio: 1;
+}
+
+.dex-card-art {
+  aspect-ratio: 5 / 7;
+  background: var(--bg-subtle);
+  justify-content: center;
+}
+
+.dex-card-art .dex-art {
+  width: 62%;
+  height: auto;
+}
+
+.dex-card-art .dex-uncarded {
+  bottom: 1.1rem;
+  font-size: 0.85rem;
+}
+
+.detail-layout .dex-card-art {
+  position: relative;
+  background: var(--bg-subtle);
+}
+
+/* ---------------------------------------------------------------------------
+   Back to top, redrawn
+
+   It was a mono caption in faint ink with a text-glyph arrow, padded out to
+   a pill: hard to read and, on a phone, a small target. Now it is the
+   site's sans at a real weight, a drawn arrow the size of the text, and
+   tight padding, so the button is mostly what it says. On a phone it is a
+   52px round button: the arrow alone, big enough to hit with a thumb.
+   --------------------------------------------------------------------------- */
+
+.to-top {
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.05rem 0 0.85rem;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+
+.to-top-arrow {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+.to-top:hover {
+  border-color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .to-top {
+    width: 3.25rem;
+    height: 3.25rem;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .to-top-arrow {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The header's movement, on the compositor
+
+   The same movement the layout effect used to paint frame by frame, as a
+   scroll-driven animation: the logo travels and shrinks into the bar, the
+   definition fades in the first part of the slide and, on a phone, the
+   rule link gives way as the logo arrives. The distances are measured in
+   JavaScript and handed over as unitless custom properties on the header.
+   Promoted to its own layer so a scaling wordmark is not re-rasterised on
+   every frame.
+   --------------------------------------------------------------------------- */
+
+.mast-logo {
+  will-change: transform;
+}
+
+@supports (animation-timeline: scroll()) {
+  .site-header.is-driven .mast-logo {
+    animation: mast-logo linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px calc(var(--travel, 150) * 1px);
+  }
+
+  .site-header.is-driven .mast-desc {
+    animation: mast-desc linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px calc(var(--travel, 150) * 1px / 2.6);
+  }
+
+  @media (max-width: 640px) {
+    .site-header.is-driven .mast-bar .rule-link {
+      animation: mast-fade linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px calc(var(--travel, 150) * 1px / 1.7);
+    }
+  }
+}
+
+@keyframes mast-logo {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(calc(var(--mx, 0) * 1px), calc(var(--my, 0) * 1px)) scale(var(--mk, 1));
+  }
+}
+
+@keyframes mast-desc {
+  to {
+    opacity: 0;
+    transform: translateY(-3.85px);
+    visibility: hidden;
+  }
+}
+
+@keyframes mast-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ===========================================================================
+   The hero
+
+   Six first cards, one at a time, in the order they were printed: the
+   headline, the card, its year and the one surprising fact about it, and
+   the six as a hand to pick from.
+
+   Phone first. On a narrow screen it is one centred column in reading
+   order, headline, card, specimen, picker, with the year set between two
+   hairlines. From 861px it opens into two columns, the text on the left
+   with the year's hairline running to the column edge, and the card as the
+   product shot on the right, centred against the text.
+
+   Every slide is in the page at once. The six photographs share one frame
+   and the six specimens one grid cell, so a change is a crossfade between
+   things already laid out: nothing around the hero can move, and the cell
+   is as tall as the tallest story whichever is showing.
+   =========================================================================== */
+
+.hero {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1.1rem 1.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'title'
+    'card'
+    'stage'
+    'pick';
+  row-gap: 1.35rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.hero-title {
+  grid-area: title;
+  margin: 0;
+  max-width: calc(16 * var(--ch-display));
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2rem, 8.2vw, 3.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+/* The frame the six photographs share. */
+.hero-card {
+  grid-area: card;
+  display: grid;
+  width: min(46vw, 210px);
+  aspect-ratio: 5 / 7;
+}
+
+.hero-card img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* A real layer: the card sits on the page. */
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 560ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 760ms cubic-bezier(0.2, 0.7, 0, 1);
+}
+
+.hero-card img.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* The cell the six specimens share. */
+.hero-stage {
+  grid-area: stage;
+  display: grid;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.hero-specimen {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  /* Leaving: fade, then drop out of the accessibility tree and hit testing
+     once it is invisible. */
+  transition:
+    opacity 320ms cubic-bezier(0.4, 0, 1, 1),
+    transform 320ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 320ms;
+}
+
+.hero-specimen.is-on {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  /* Arriving: a beat after the outgoing one starts to leave, so the two
+     texts are never legible on top of each other. */
+  transition:
+    opacity 480ms cubic-bezier(0.2, 0.7, 0, 1) 160ms,
+    transform 600ms cubic-bezier(0.2, 0.7, 0, 1) 160ms,
+    visibility 0s linear 0s;
+}
+
+/* The year, between two hairlines on a phone, with one running to the
+   column's edge on a wide screen. */
+.hero-year {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 10vw, 5.2rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+
+.hero-year::before,
+.hero-year::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  transform: translateY(0.12em);
+}
+
+.hero-name {
+  margin: 0.6rem 0 0;
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hero-name a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.hero-name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.hero-story {
+  margin: 0.4rem auto 0;
+  max-width: calc(40 * var(--ch-sans));
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.hero-set {
+  margin: 0.5rem 0 0;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+/* The picker: the six cards themselves, small, as a hand. */
+.hero-picker {
+  grid-area: pick;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-top: 5px;
+}
+
+.hero-pick {
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+  opacity: 0.5;
+  transform: translateY(0);
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.hero-pick img {
+  display: block;
+  width: 40px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+@media (hover: hover) {
+  .hero-pick:hover {
+    opacity: 0.85;
+  }
+}
+
+/* The chosen one rises, the way you would lift a card out of a hand. */
+.hero-pick.on {
+  opacity: 1;
+  transform: translateY(-5px);
+}
+
+.hero-pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (min-width: 641px) {
+  .hero-card {
+    width: min(40vw, 250px);
+  }
+
+  .hero-pick img {
+    width: 48px;
+    height: 67px;
+  }
+
+  .hero-picker {
+    gap: 0.6rem;
+  }
+}
+
+@media (min-width: 861px) {
+  .hero {
+    padding: clamp(1.5rem, 3vw, 2.5rem) 1.5rem clamp(1.75rem, 3vw, 2.75rem);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas:
+      '.     card'
+      'title card'
+      'stage card'
+      'pick  card'
+      '.     card';
+    column-gap: clamp(2rem, 5vw, 4.5rem);
+    row-gap: 0;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .hero-title {
+    font-size: clamp(2.3rem, 4.6vw, 3.9rem);
+  }
+
+  .hero-card {
+    justify-self: center;
+    align-self: center;
+    width: min(100%, 360px);
+  }
+
+  .hero-card img {
+    filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.55));
+  }
+
+  .hero-stage {
+    max-width: none;
+    margin-top: clamp(1.25rem, 2.2vw, 1.9rem);
+  }
+
+  .hero-year {
+    justify-content: flex-start;
+    gap: 1rem;
+    font-size: clamp(3.2rem, 6vw, 5.2rem);
+  }
+
+  .hero-year::before {
+    display: none;
+  }
+
+  .hero-name {
+    margin-top: 0.85rem;
+    font-size: 1.15rem;
+  }
+
+  .hero-story {
+    margin-left: 0;
+    max-width: calc(48 * var(--ch-sans));
+    font-size: 1rem;
+  }
+
+  .hero-set {
+    font-size: 0.74rem;
+  }
+
+  .hero-picker {
+    justify-content: flex-start;
+    margin-top: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card img,
+  .hero-specimen,
+  .hero-specimen.is-on {
+    transform: none;
+    transition-property: opacity, visibility;
+    transition-duration: 200ms, 0s;
+    transition-delay: 0s;
+  }
+
+  .hero-pick,
+  .hero-pick.on {
+    transition: opacity 200ms ease;
+    transform: none;
+  }
+}
+
+/* The card page frames its photographs; the artwork is not a photograph. */
+.detail-layout .dex-card-art .dex-art {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  outline: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   The filter count, in a slot that never has to be made.
+
+   It used to be rendered only while a filter was narrowing the list, so the
+   first keystroke inserted it into the controls row: on Pokemon at 1280px,
+   where the three Pokédex filters already fill that row, it wrapped onto a
+   line of its own and dropped the whole grid 34px; on a phone it took 130px
+   from the Sort pill. Both copies are now always in the DOM and only their
+   text changes (see the gallery route), so their boxes never come or go.
+   --------------------------------------------------------------------------- */
+
+/* Wide windows: in the list row, left of Random. Absolutely placed, so it
+   takes no room in that row. From 1280px the run between the Pokémon pill
+   and Random is wide enough for the longest copy, "Showing 1024 of 1025",
+   with room to spare for the short counts a search usually leaves. */
+.result-count-tabs {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .tabs-row-end {
+    position: relative;
+  }
+
+  .toolbar .result-count-tabs {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.75rem);
+    min-width: 0;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .toolbar .result-count-controls {
+    display: none;
+  }
+}
+
+/* Between a phone and a wide window it stays at the end of the controls
+   row, reserving the width of its longest copy rather than 14 characters of
+   it. Where that does not fit on the row it takes a line of its own, but it
+   takes it all the time, not on the first keystroke. */
+@media (min-width: 641px) and (max-width: 1279px) {
+  .toolbar .result-count-controls {
+    min-width: 11.25em;
+  }
+}
+
+/* Phone: the count shares the Sort pill's row, in a slot as wide as its
+   longest copy, "Showing 1024 of 1025". Sort was the whole row and lost
+   130px the moment a filter applied; it now has the rest of the row all the
+   time, which still fits "Oldest first" and "Pokédex order". Sort moves to
+   the end of the dropdowns so the count can sit beside it; Universe, or the
+   Pokédex filters, stay where they were. With the drawer closed the count
+   falls in beside the Filters button instead, which is the button's doing. */
+@media (max-width: 640px) {
+  /* A 10rem basis is too wide to fit beside Universe, so Sort always opens
+     the row the count sits on, and then grows into what the count leaves. */
+  .toolbar .controls .pill-select.w-sort {
+    order: 2;
+    flex: 1 1 10rem;
+  }
+
+  .toolbar .result-count-controls {
+    order: 3;
+    flex: 0 0 auto;
+    min-width: 11.25em;
+    margin-left: 0;
+  }
+}
+
+/* Wherever the count sits in the flow, the empty slot is as tall as the
+   controls beside it. An empty div is 0px tall, so the first character of
+   copy would otherwise still have added a line to a row of its own. */
+@media (max-width: 1279px) {
+  .toolbar .result-count-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: var(--ctl-h, 2.25rem);
+  }
+}
+
+/* Both labels of the Filters button share one cell and only the current one
+   is visible, so the button is the width of "Hide filters" in either state
+   and does not resize under the thumb that pressed it. */
+.filters-toggle-label {
+  display: grid;
+}
+
+.filters-toggle-label > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.filters-toggle-label > .is-off {
+  visibility: hidden;
+}
+
+/* The peek panel lies over the page instead of narrowing it. Insetting the
+   body by the panel's width reflowed everything on open and close: the grid
+   went from five columns to four and the toolbar wrapped 44px taller, a
+   layout shift of 0.78 on every roll from a closed panel. The panel was
+   already a translucent, blurred sheet made to sit over the grid; now it
+   does, and the page under it never moves. */
+html.has-peek body {
+  padding-right: 0;
+}
+
+/* On a phone the count is just "12 of 1025": "Showing" cost the Sort pill
+   enough room to cut "Pokédex order" short. The slot reserves the longest
+   short copy, "1024 of 1025". */
+@media (max-width: 640px) {
+  .toolbar .result-count-controls {
+    min-width: 7em;
+  }
+
+  .rc-word {
+    display: none;
+  }
+}
+
+/* On a phone the first row of cards starts close under the controls: the
+   toolbar's own bottom padding and the grid's top margin added 21px of
+   empty band above the tiles' own inner padding. */
+@media (max-width: 640px) {
+  .toolbar .controls {
+    padding-bottom: 0.5rem;
+  }
+
+  .card-grid {
+    margin-top: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The "i" on touch screens
+
+   The phone used to drop the "i" and print the current list's definition as
+   a line under the pills. Now it has the "i" as a desktop does, and a tap on
+   it opens the same drawn tooltip, at once (no hover delay), until the next
+   tap or scroll. The rest of the pill still switches list.
+   --------------------------------------------------------------------------- */
+
+.tab-info-hit {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (hover: none) {
+  .tab-tip {
+    display: block;
+    max-width: min(17rem, calc(100vw - 2.5rem));
+  }
+
+  .tab-tip.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease,
+      visibility 0s linear 0s;
+  }
+
+  /* Pills in the right-hand column open their definition leftward, so it
+     stays on screen. */
+  .toolbar .tabs > .tab:nth-child(even) .tab-tip {
+    left: auto;
+    right: 0;
+  }
+
+  .tab-info {
+    display: block;
+    opacity: 0.7;
+  }
+
+  /* A 13px icon with a thumb-sized target around it, taking no extra room. */
+  .tab-info-hit {
+    padding: 0.7rem;
+    margin: -0.7rem -0.7rem -0.7rem -0.55rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The peek panel's longer half: what is on the card, where to find one, and
+   the sources, under the facts. Labels match the facts' own; the prose is
+   the entry's description at the panel's reading size.
+   --------------------------------------------------------------------------- */
+
+.peek-section {
+  margin-top: 1.1rem;
+}
+
+.peek-section .field-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.peek-prose {
+  margin: 0 0 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.peek-section .buy-row {
+  margin: 0;
+}
+
+.peek-section .source-list {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+/* The last section clears the sticky footer's button. */
+.peek-body {
+  padding-bottom: 1.25rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Price by grade
+
+   The list quotes one figure, the median ungraded sale. Opened, the card
+   shows it again as the first row, a size up, then each grade from the top
+   with a dotted rule carrying the eye to the money, and the sale count each
+   figure rests on. The spread behind the ungraded median is one quiet line
+   underneath.
+   --------------------------------------------------------------------------- */
+
+.price-ladder {
+  margin: 0 0 1rem;
+}
+
+.price-ladder dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pl-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.pl-row::before {
+  content: '';
+  order: 1;
+  flex: 1;
+  border-bottom: 1px dotted var(--border);
+  transform: translateY(-0.25rem);
+}
+
+.pl-row dt {
+  color: var(--ink-soft);
+  flex: none;
+}
+
+.pl-row dd {
+  order: 2;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-price {
+  color: var(--value);
+}
+
+.pl-raw {
+  font-size: 1rem;
+}
+
+.pl-raw .pl-price {
+  font-size: 1.35rem;
+}
+
+.pl-n {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.pl-spread {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+
+.peek-section .price-ladder {
+  margin-bottom: 0;
+}
+
+.peek-section .pl-row {
+  font-size: 0.78rem;
+}
+
+.peek-section .pl-raw .pl-price {
+  font-size: 1.1rem;
+}
+
+/* The lifetime revenue after a franchise's rank: supporting, not the figure. */
+.peek-sub {
+  color: var(--ink-faint);
+}
+
+/* ---------------------------------------------------------------------------
+   Rotating the card on its own page
+
+   The 5:7 frame moved from the <img> to .photo-stage, so the frame stays put
+   and only the picture turns inside it. The turn keeps counting up rather
+   than wrapping at four, so every click spins the same way.
+   --------------------------------------------------------------------------- */
+
+.photo-stage {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 1rem;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.detail-layout .card-photos .photo-stage img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  object-fit: contain;
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0, 1);
+}
+
+.photo-rotate {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-surface) 85%, transparent);
+  color: var(--ink-soft);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.photo-rotate:hover,
+.photo-rotate:focus-visible {
+  opacity: 1;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-layout .card-photos .photo-stage img {
+    transition: none;
+  }
+}
+
+/* "Licensed" made the one-line definition longer than its measure, so on a
+   wide screen it broke onto two lines. Room for it on one again. */
+@media (min-width: 641px) {
+  .mast-desc {
+    max-width: calc(62 * var(--ch-sans));
+  }
+}
+
+/* QC fixes, December 2026
+   --------------------------------------------------------------------------- */
+
+/* The count beside Sort is a flex box, and a flex item drops its own
+   trailing space, so it read "Showing9 of 302". */
+.result-count-controls .rc-word {
+  margin-right: 0.3em;
+}
+
+/* Touch targets. On a finger the photo dots were 8px and the text links in
+   the header, footer and back strip about 18px tall, under the 24px floor.
+   The hit area grows; nothing moves or changes how it looks. */
+@media (pointer: coarse) {
+  .site-foot .foot-link,
+  .back-link,
+  .rule-link {
+    position: relative;
+  }
+
+  .site-foot .foot-link::before,
+  .back-link::before,
+  .rule-link::before {
+    content: '';
+    position: absolute;
+    inset: -6px -4px;
+  }
+
+  /* Each dot becomes a 28px square with the same dot drawn in its middle,
+     so the row is no wider to the eye and every dot is easy to hit. */
+  .photo-dots {
+    gap: 0;
+  }
+
+  .photo-dot,
+  .photo-dot:hover {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0;
+    background: radial-gradient(circle, var(--border-control) 0 4px, transparent 4.5px);
+  }
+
+  .photo-dot.on {
+    transform: none;
+    background: radial-gradient(circle, var(--ink) 0 5px, transparent 5.5px);
+  }
+}
+
+/* The Tally form sits on its own white panel (see tallyEmbedUrl), so the
+   panel gets the same rounding as the site's other surfaces. */
+.tally-wrap iframe {
+  display: block;
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* "Pokémon TCG only": a tickbox in the same pill shape as the selects. */
+.toolbar .pill-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: var(--ctl-h);
+  padding: 0 0.9rem 0 0.75rem;
+  border-radius: 999px;
+  background: var(--ctl-fill);
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--ease);
+}
+.toolbar .pill-check:hover {
+  background: var(--ctl-fill-hover);
+}
+.toolbar .pill-check input {
+  margin: 0;
+  accent-color: #f7b70d;
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+.toolbar .pill-check:focus-within {
+  box-shadow: 0 0 0 3px rgba(247, 183, 13, 0.16), inset 0 0 0 1px rgba(247, 183, 13, 0.55);
+}
