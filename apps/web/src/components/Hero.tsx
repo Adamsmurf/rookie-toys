@@ -1,24 +1,23 @@
 import { Link } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toys } from '../lib/toys'
-import { retryImage } from '../lib/retryImage'
 
 /**
- * The front page's introduction, told through its most surprising entries.
+ * The front page's introduction, told through five of its most surprising
+ * entries.
  *
  * The site's idea is easier to show than to state: before the film, the game
- * or the cartoon anyone remembers, there was a toy, and it is usually not the
- * toy they would guess — or not the year they would guess. Transformers has a
- * first toy a year older than Transformers itself. Optimus Prime's first toy
- * is not Transformers' first toy, and both facts sit in the same pair of
- * entries. So the introduction is those toys, one at a time, in the order
- * they were printed, each with the single fact that makes it surprising.
+ * or the cartoon anyone remembers, there was a toy — and it is usually not
+ * the toy they would guess, or not the year. Transformers has a first toy a
+ * year older than Transformers. The Megazord is Japanese and predates Power
+ * Rangers. So the hero is those toys, one at a time, in the order they were
+ * printed, each with the single fact that makes it surprising.
  *
  * Every line below is taken from the entry it points at. None of it is
  * written for the hero and true only here.
  *
  * Motion is one moment, the change from one toy to the next: a crossfade
- * between two toys already laid out in the same place. It rotates on its own
+ * between things already laid out in the same place. It rotates on its own
  * every few seconds, stops for good the moment a reader picks one, pauses
  * while a mouse or focus is inside it or the tab is hidden, and never moves
  * at all under prefers-reduced-motion.
@@ -26,29 +25,23 @@ import { retryImage } from '../lib/retryImage'
 const SLIDES = [
   {
     id: 'diaclone-battle-convoy-1983',
-    // The surprise is the year: this is a Transformers toy from before
-    // Transformers, selling in Japan under a different name.
-    fact: 'Transformers has a first toy from 1983 — a year before Transformers existed.',
+    story: 'Transformers has a first toy from 1983 — a year before Transformers existed, selling in Japan under another name.',
   },
   {
     id: 'optimus-prime-hasbro-1984',
-    // The surprise is the pair: the same mold, a different character.
-    fact: 'Optimus Prime is this same Takara mold, rebranded by Hasbro with a new story.',
+    story: 'Optimus Prime is that same Takara mold, rebranded by Hasbro with a new story around it.',
   },
   {
     id: 'mickey-mouse-charlotte-clark-1930',
-    // The surprise is the gap: the cartoon is 1928, the toy 1930.
-    fact: 'Mickey Mouse was two years old before his first licensed toy existed.',
+    story: 'Mickey Mouse was two years old before his first licensed toy existed — a doll sewn by Charlotte Clark.',
   },
   {
     id: 'daizyuzin-bandai-1992',
-    // The surprise is the import: the Megazord is Japanese, and older.
-    fact: 'The Mighty Morphin Megazord first shipped in Japan, a year early, as Daizyuzin.',
+    story: 'The Mighty Morphin Megazord first shipped in Japan, a year early, as Daizyuzin.',
   },
   {
     id: 'leonardo-playmates-1988',
-    // The surprise is the gap between comic and toy.
-    fact: 'The Ninja Turtles waited four years — comic 1984, first toy 1988 — and it paid off.',
+    story: 'The Ninja Turtles waited four years — comic 1984, first toy 1988 — and it paid off.',
   },
 ] as const
 
@@ -67,14 +60,15 @@ export function Hero() {
      again behind their back would take away the one they chose. */
   const [chosen, setChosen] = useState(false)
   const [paused, setPaused] = useState(false)
-  const root = useRef<HTMLElement>(null)
   const imgs = useRef<(HTMLImageElement | null)[]>([])
   const pending = useRef(0)
   const atRef = useRef(0)
   atRef.current = at
 
-  /* Every slide is in the page at once, stacked in the same place. Changing
-     the visible one is a class swap, and the class is what fades. */
+  /* A change waits for its picture to decode — or for the cap, whichever
+     comes first — then swaps, so the crossfade is one frame rather than a
+     jump onto a half-loaded image. With no photographs yet there is nothing
+     to wait for and this resolves immediately. */
   const show = useCallback(async (i: number) => {
     const img = imgs.current[i]
     const { promise, resolve } = Promise.withResolvers<void>()
@@ -83,11 +77,11 @@ export function Hero() {
       clearTimeout(timer)
       resolve()
     }
-    if (img?.complete) {
+    if (!img || img.complete) {
       done()
     } else {
-      img?.addEventListener('load', done, { once: true })
-      img?.addEventListener('error', done, { once: true })
+      img.addEventListener('load', done, { once: true })
+      img.addEventListener('error', done, { once: true })
     }
     await promise
     if (pending.current !== i) return
@@ -95,8 +89,7 @@ export function Hero() {
   }, [])
 
   useEffect(() => {
-    if (chosen || paused) return
-    if (document.hidden) return
+    if (chosen || paused || document.hidden) return
     const next = (atRef.current + 1) % slides.length
     const timer = setTimeout(() => {
       pending.current = next
@@ -111,65 +104,100 @@ export function Hero() {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
-  const toy = slides[at]?.toy
-  const slide = slides[at]
+  const pick = (i: number) => {
+    setChosen(true)
+    pending.current = i
+    void show(i)
+  }
+
   const base = import.meta.env.BASE_URL
 
-  if (!toy || !slide) return null
-
   return (
-    <section className="hero" ref={root}>
-      <div className="hero-copy">
-        <p className="hero-kicker">A rookie toy</p>
-        <h1 className="hero-title">
-          is the first licensed toy a character ever had — and it is rarely the one you would
-          guess.
-        </h1>
-        <p className="hero-fact">{slide.fact}</p>
-        <p className="hero-link-row">
-          <Link to="/" className="hero-link">
-            Browse {toys.length} rookies
-          </Link>
-          <Link to="/method" className="hero-link hero-link-quiet">
-            How a first is decided
-          </Link>
-        </p>
-      </div>
-      <div className="hero-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <section
+      className="hero"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <h1 className="hero-title">
+        Before the film, the game or the cartoon, there was a toy — and it is rarely the one you
+        would guess.
+      </h1>
+
+      {/* The frame the five toys share. With no photographs yet, each slide
+          is the same honest placeholder; when a photograph lands, its img
+          fades in over the placeholder, same grid cell. */}
+      <div className="hero-card" aria-hidden="true">
         {slides.map((s, i) => (
-          <Link
+          <div key={s.id} className={`no-card-art hero-ph${i === at ? ' is-on' : ''}`}>
+            {s.toy.image ? (
+              <img
+                ref={(el) => {
+                  imgs.current[i] = el
+                }}
+                src={`${base}toys/${s.toy.image}`}
+                alt=""
+                width={800}
+                height={1120}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            ) : (
+              <>
+                <span className="no-card-mark">?</span>
+                <span className="no-card-label">Photograph still to come</span>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* The cell the five specimens share: year, name, the one surprising
+          fact, and the toy the entry names. */}
+      <div className="hero-stage">
+        {slides.map((s, i) => (
+          <div key={s.id} className={`hero-specimen${i === at ? ' is-on' : ''}`}>
+            <p className="hero-year">{s.toy.year}</p>
+            <p className="hero-name">
+              <Link to="/toys/$toyId" params={{ toyId: s.toy.id }} viewTransition>
+                {s.toy.character}
+              </Link>
+            </p>
+            <p className="hero-story">{s.story}</p>
+            <p className="hero-set" translate="no">
+              {s.toy.toyInfo}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* The picker: the five toys themselves, small, as a hand. */}
+      <div className="hero-picker" role="group" aria-label="Pick a toy">
+        {slides.map((s, i) => (
+          <button
             key={s.id}
-            to="/toys/$toyId"
-            params={{ toyId: s.id }}
-            className={`hero-slide${i === at ? ' is-on' : ''}`}
-            aria-hidden={i !== at}
-            onClick={() => setChosen(true)}
+            type="button"
+            className={`hero-pick${i === at ? ' on' : ''}`}
+            aria-label={`Show ${s.toy.character}`}
+            aria-pressed={i === at}
+            onClick={() => pick(i)}
           >
-            <div className="hero-art-frame">
-              {s.toy.image ? (
-                <img
-                  ref={(el) => {
-                    imgs.current[i] = el
-                  }}
-                  className="hero-art"
-                  src={`${base}toys/${s.toy.image}`}
-                  onError={retryImage}
-                  alt={s.toy.character}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                />
-              ) : (
-                <div className="no-card-art hero-no-art">
-                  <span className="no-card-mark">?</span>
-                  <span className="no-card-label">{s.toy.year}</span>
-                </div>
-              )}
-            </div>
-            <div className="hero-caption">
-              <span className="hero-franchise">{s.toy.franchise}</span>
-              <span className="hero-name">{s.toy.character}</span>
-              <span className="hero-year">{s.toy.year}</span>
-            </div>
-          </Link>
+            {s.toy.image ? (
+              <img
+                src={`${base}toys/thumbs/${s.toy.image.replace(/\.jpg$/, '.webp')}`}
+                alt=""
+                width={40}
+                height={56}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span className="hero-pick-ph" aria-hidden="true">
+                {s.toy.year}
+              </span>
+            )}
+          </button>
         ))}
       </div>
     </section>
