@@ -11,6 +11,12 @@
  * defined: a franchise missing from it is its own universe.
  */
 const FRANCHISE_UNIVERSE: Record<string, string> = {
+  // The JP/US pairs are one universe by mold: the Takara line that became a
+  // Hasbro one, and the Sentai series that became a Rangers one. Franchise
+  // Firsts then resolves to the earlier market automatically.
+  'Diaclone': 'Transformers',
+  'Super Sentai (Zyuranger)': 'Power Rangers',
+
   // Marvel — split across five ranked franchises plus the comics line itself.
   'Marvel Cinematic Universe': 'Marvel',
   'Spider-Man': 'Marvel',

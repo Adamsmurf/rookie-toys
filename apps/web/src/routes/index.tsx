@@ -7,10 +7,9 @@ import {
 } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  cards,
-  cardsInTab,
-  pokemonListTcg,
-  cardStatus,
+  toys,
+  toysInTab,
+  toyStatus,
   TAB_LABELS,
   TAB_LABELS_SHORT,
   TAB_BLURBS,
@@ -20,36 +19,28 @@ import {
   priceValue,
   listPrice,
   headSrc,
-  popValue,
   isUniverseFirst,
   listFromPath,
   listPath,
   TAB_IDS,
-  GENERATIONS,
-  REGIONS,
-  TYPES,
-  dexArt,
-  dexNumber,
   fold,
   matchesSearch,
   buyQuery,
   EBAY_SEARCH,
-  EBAY_DISCLOSURE,
   MERCARI_SEARCH,
   isJapaneseIssue,
   hasOpenQuestion,
   type Tab,
   type View,
-  type Card,
-  type CardStatus,
-} from '../lib/cards'
-import { useEasterEggs, type Egg } from '../lib/eggs'
-import { CardDetail } from '../components/CardDetail'
+  type Toy,
+  type ToyStatus,
+} from '../lib/toys'
+import { ToyDetail } from '../components/ToyDetail'
 import { Hero } from '../components/Hero'
 import { PriceLadder } from '../components/PriceLadder'
 import { retryImage } from '../lib/retryImage'
-import type { CardDetail as CardDetailData, FullCard } from '../lib/cardDetails'
-import { getCardDisplay } from '../lib/cardDisplay'
+import type { ToyDetail as ToyDetailData, FullToy } from '../lib/toyDetails'
+import { getToyDisplay } from '../lib/toyDisplay'
 import { getUniverse } from '../lib/universes'
 import { listTitle, NOT_FOUND_TITLE, usePageTitle } from '../lib/pageTitle'
 
@@ -63,7 +54,7 @@ const MAX_TRAIL = 30
 
 /** The thumbnail the peek panel shows. */
 const thumbSrc = (image: string) =>
-  `${import.meta.env.BASE_URL}cards/thumbs/${image.replace(/\.jpg$/, '.webp')}`
+  `${import.meta.env.BASE_URL}toys/thumbs/${image.replace(/\.jpg$/, '.webp')}`
 
 /**
  * Resolves once an image is decoded and ready to paint in the same frame it
@@ -88,10 +79,10 @@ function decoded(src: string, cap = 260): Promise<void> {
   })
 }
 
-const NO_CARD_LABEL: Record<CardStatus, string> = {
+const NO_TOY_LABEL: Record<ToyStatus, string> = {
   named: 'Photograph still to come',
-  unidentified: 'No card identified yet',
-  none: 'No card ever released',
+  unidentified: 'No toy identified yet',
+  none: 'No toy ever released',
 }
 
 /**
@@ -101,18 +92,18 @@ const NO_CARD_LABEL: Record<CardStatus, string> = {
  * set line in full rather than clamped to two lines, what it sells for, and
  * whether the entry has an open question — then a way in.
  */
-/* One card's prose, fetched on its own (see lib/cardDetails). The panel asks
+/* One toy's prose, fetched on its own (see lib/toyDetails). The panel asks
    for it the moment it opens, so it usually arrives before anyone reads that
-   far, and every card already opened is cached for the rest of the visit. */
-function usePeekDetail(id: string | undefined): CardDetailData | undefined {
-  const [detail, setDetail] = useState<CardDetailData | undefined>(undefined)
+   far, and every toy already opened is cached for the rest of the visit. */
+function usePeekDetail(id: string | undefined): ToyDetailData | undefined {
+  const [detail, setDetail] = useState<ToyDetailData | undefined>(undefined)
   useEffect(() => {
     if (!id) {
       setDetail(undefined)
       return
     }
     let live = true
-    void import('../lib/cardDetails').then(async (m) => {
+    void import('../lib/toyDetails').then(async (m) => {
       const hit = m.cachedDetail(id)
       if (hit) {
         if (live) setDetail(hit)
@@ -123,7 +114,7 @@ function usePeekDetail(id: string | undefined): CardDetailData | undefined {
         const d = await m.loadDetail(id)
         if (live) setDetail(d)
       } catch {
-        /* The panel still has everything from cards.json; only the prose is missing. */
+        /* The panel still has everything from toys.json; only the prose is missing. */
       }
     })
     return () => {
@@ -134,12 +125,12 @@ function usePeekDetail(id: string | undefined): CardDetailData | undefined {
 }
 
 function PeekPanel({
-  card,
+  toy,
   onClose,
   onOpenFull,
   onBack,
 }: {
-  card: Card | null
+  toy: Toy | null
   onClose: () => void
   onOpenFull?: (id: string) => void
   /** Only passed once Random has somewhere to go back to. */
@@ -147,13 +138,12 @@ function PeekPanel({
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if (card) heading.current?.focus()
-  }, [card])
-  const detail = usePeekDetail(card?.virtual ? undefined : card?.id)
+    if (toy) heading.current?.focus()
+  }, [toy])
+  const detail = usePeekDetail(toy?.id)
 
-  if (!card) return null
-  const pop = popValue(card)
-  const first = isUniverseFirst(card)
+  if (!toy) return null
+  const first = isUniverseFirst(toy)
 
   /* The panel came in from the right, so what sends it back is an arrow
      pointing right — not a cross, which says "destroy" rather than "put
@@ -172,7 +162,7 @@ function PeekPanel({
   )
 
   return (
-    <aside className="peek" aria-label={`${card.character}, summary`}>
+    <aside className="peek" aria-label={`${toy.character}, summary`}>
       <header className="peek-bar">
         {dismiss('top')}
         {first && <span className="peek-badge">Franchise first</span>}
@@ -181,9 +171,7 @@ function PeekPanel({
       <div className="peek-stage">
         {/* The strip this sits in is reserved whether the button is there or
             not, so the photo does not move the first time Random is rolled
-            twice. It is above the art rather than on it: on a slab scan the
-            top of the picture is the PSA label, which is the part of the
-            photograph a reader most wants unobstructed. */}
+            twice. It is above the art rather than on it. */}
         {onBack && (
           <button type="button" className="peek-back" onClick={onBack}>
             <span aria-hidden="true">←</span> Back
@@ -191,92 +179,59 @@ function PeekPanel({
         )}
         {/* The peek does not step through photographs — it has one arrow for
             Back already, and a second pair on the picture would read as a
-            card pager. It says how many there are, which is the thing a
-            reader needs in order to know the full entry is worth opening. */}
-        {card.extraImages && card.extraImages.length > 0 && (
-          <span className="peek-photo-count">{card.extraImages.length + 1} photographs</span>
+            pager. It says how many there are, which is the thing a reader
+            needs in order to know the full entry is worth opening. */}
+        {toy.extraImages && toy.extraImages.length > 0 && (
+          <span className="peek-photo-count">{toy.extraImages.length + 1} photographs</span>
         )}
-        {card.virtual ? (
-          <div className="peek-art dex-peek-art">
-            <img src={dexArt(card)!} alt={card.character} width={240} height={240} />
-            <span className="dex-uncarded">First card not yet identified</span>
-          </div>
-        ) : card.image ? (
+        {toy.image ? (
           <img
             className="peek-art"
-            src={thumbSrc(card.image)}
-                    onError={retryImage}
-            alt={card.character}
+            src={thumbSrc(toy.image)}
+            onError={retryImage}
+            alt={toy.character}
             width={480}
             height={672}
           />
         ) : (
-card.dex ? (
-          <div className="peek-art dex-peek-art">
-            <img src={dexArt(card)!} alt={card.character} width={240} height={240} />
-            <span className="dex-uncarded">Photograph still to come</span>
-          </div>
-        ) : (
-                    <div className="peek-art no-card-art">
+          <div className="peek-art no-card-art">
             <span className="no-card-mark">?</span>
-            <span className="no-card-label">{NO_CARD_LABEL[cardStatus(card)]}</span>
+            <span className="no-card-label">{NO_TOY_LABEL[toyStatus(toy)]}</span>
           </div>
-        )
         )}
       </div>
 
       <div className="peek-body">
         <div className="franchise">
-          <span className="franchise-name">
-            {card.dex ? `Pokémon ${dexNumber(card.dex)}` : getUniverse(card.franchise)}
-          </span>
-          <span className="tile-year">{card.virtual ? `Gen ${card.dex!.gen}` : card.year}</span>
+          <span className="franchise-name">{getUniverse(toy.franchise)}</span>
+          <span className="tile-year">{toy.year}</span>
         </div>
         <h2 tabIndex={-1} ref={heading}>
-          {card.character}
+          {toy.character}
         </h2>
         <p className="peek-set" translate="no">
-          {card.virtual ? 'No card identified yet.' : card.setInfo}
+          {toy.toyInfo}
         </p>
 
-        {/* Everything measurable about the card, on its own rules. The panel
+        {/* Everything measurable about the toy, on its own rules. The panel
             used to end after the button and leave a third of itself empty;
             these are the facts a reader was opening the entry to check. */}
         <dl className="peek-facts">
-          {card.dex && (
-            <>
-              <div>
-                <dt>Region</dt>
-                <dd>{card.dex.region}</dd>
-              </div>
-              <div>
-                <dt>Type</dt>
-                <dd>{card.dex.types.join(' / ')}</dd>
-              </div>
-            </>
-          )}
           <div>
-            <dt>{listPrice(card) ? PRICE_BASIS_LABEL[card.priceBasis] || 'Value' : 'Value'}</dt>
-            <dd className="peek-price">{listPrice(card) ?? '—'}</dd>
+            <dt>{listPrice(toy) ? PRICE_BASIS_LABEL[toy.priceBasis] || 'Value' : 'Value'}</dt>
+            <dd className="peek-price">{listPrice(toy) ?? '—'}</dd>
           </div>
-          {pop !== null && (
-            <div>
-              <dt>PSA graded</dt>
-              <dd>{pop.toLocaleString()}</dd>
-            </div>
-          )}
           {/* The franchise's place on Wikipedia's list of the highest-grossing
-              media franchises, with the lifetime revenue that puts it there.
-              "Franchise rank" alone read as a rank within this site. */}
-          {card.mediaRank !== null && (
+              media franchises, with the lifetime revenue that puts it there. */}
+          {toy.mediaRank !== null && (
             <div>
               <dt>Highest-grossing franchises</dt>
               <dd>
-                #{card.mediaRank} of all time
-                {card.revenueBillions !== null && (
+                #{toy.mediaRank} of all time
+                {toy.revenueBillions !== null && (
                   <span className="peek-sub">
                     {' '}
-                    · ${card.revenueBillions >= 10 ? Math.round(card.revenueBillions) : card.revenueBillions.toFixed(1)}bn
+                    · ${toy.revenueBillions >= 10 ? Math.round(toy.revenueBillions) : toy.revenueBillions.toFixed(1)}bn
                   </span>
                 )}
               </dd>
@@ -286,12 +241,12 @@ card.dex ? (
             <dt>Appears in</dt>
             <dd className="peek-lists">
               {[
-                ...card.categories.map((c) => CATEGORY_LABELS_SHORT[c]),
+                ...toy.categories.map((c) => CATEGORY_LABELS_SHORT[c]),
                 ...(first ? ['Franchise firsts'] : []),
               ].join(' · ') || '—'}
             </dd>
           </div>
-          {hasOpenQuestion(card) && (
+          {hasOpenQuestion(toy) && (
             <div className="peek-fact-wide">
               <dt>Still unresolved</dt>
               <dd className="peek-open-question">This entry has an open question</dd>
@@ -300,19 +255,19 @@ card.dex ? (
         </dl>
 
         {/* The rest of what a reader opens the entry for, in the room the
-            panel had left over: what is on the card, where to find one, and
+            panel had left over: what the toy is, where to find one, and
             where the claims come from. The full entry still has the notes,
             the graded prices and the pager. */}
-        {!card.virtual && (card.rawMedian || (detail?.gradedPrices?.length ?? 0) > 0) && (
+        {(toy.rawMedian || (detail?.gradedPrices?.length ?? 0) > 0) && (
           <section className="peek-section">
             <h3 className="field-label">Price by grade</h3>
-            <PriceLadder card={card} graded={detail?.gradedPrices} />
+            <PriceLadder toy={toy} graded={detail?.gradedPrices} />
           </section>
         )}
 
         {detail?.description && (
           <section className="peek-section">
-            <h3 className="field-label">The card</h3>
+            <h3 className="field-label">The toy</h3>
             {detail.description.split('\n\n').map((para, i) => (
               <p key={i} className="peek-prose">
                 {para}
@@ -321,20 +276,19 @@ card.dex ? (
           </section>
         )}
 
-        {card.image && !card.virtual && (
+        {toy.image && (
           <section className="peek-section">
             <h3 className="field-label">Find one</h3>
             <p className="buy-row">
-              <a className="buy-link" href={EBAY_SEARCH(buyQuery(card), 'frc-peek')} target="_blank" rel="sponsored noreferrer nofollow">
+              <a className="buy-link" href={EBAY_SEARCH(buyQuery(toy))} target="_blank" rel="noreferrer nofollow">
                 Search eBay
               </a>
-              {isJapaneseIssue(card) && (
-                <a className="buy-link" href={MERCARI_SEARCH(buyQuery(card))} target="_blank" rel="noreferrer nofollow">
+              {isJapaneseIssue(toy) && (
+                <a className="buy-link" href={MERCARI_SEARCH(buyQuery(toy))} target="_blank" rel="noreferrer nofollow">
                   Search Mercari Japan
                 </a>
               )}
             </p>
-            <p className="buy-disclosure">{EBAY_DISCLOSURE}</p>
           </section>
         )}
 
@@ -356,87 +310,22 @@ card.dex ? (
 
       <footer className="peek-foot">
         {dismiss('bottom')}
-        {card.virtual ? (
-          <span className="peek-open peek-open-none">No entry yet</span>
-        ) : (
         <Link
-          to="/cards/$cardId"
-          params={{ cardId: card.id }}
+          to="/toys/$toyId"
+          params={{ toyId: toy.id }}
           className="peek-open"
           viewTransition
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
             if (!onOpenFull) return
             e.preventDefault()
-            onOpenFull(card.id)
+            onOpenFull(toy.id)
           }}
         >
           Open full entry
         </Link>
-        )}
       </footer>
     </aside>
-  )
-}
-
-/**
- * A Pokémon whose first card has not been found yet.
- *
- * It is in the list so the list is the whole Pokédex, and it has to look
- * like it belongs there without pretending to be a card. So the frame shows
- * the official artwork, not a photograph, and says outright that no card has
- * been identified; the line that carries a set name on every other tile
- * carries its region and types instead, and the price reads as nothing.
- *
- * There is no page to open, so on a desktop it opens the summary panel and
- * on a phone it does nothing: everything it knows is already on the tile.
- */
-function DexTile({
-  card,
-  peeked,
-  onOpen,
-}: {
-  card: Card
-  peeked: boolean
-  onOpen: (el: HTMLElement) => void
-}) {
-  const d = card.dex!
-  return (
-    <button
-      type="button"
-      className={`card-tile dex-tile${peeked ? ' is-peeked' : ''}`}
-      onClick={(e) => {
-        if (window.matchMedia('(min-width: 1024px)').matches) onOpen(e.currentTarget)
-      }}
-    >
-      <div className="tile-thumb">
-        <img
-          className="dex-art"
-          src={dexArt(card)!}
-          alt={d.name}
-          width={240}
-          height={240}
-          loading="lazy"
-          decoding="async"
-        />
-        <span className="dex-uncarded">First card not yet identified</span>
-      </div>
-      <div className="card-tile-info">
-        <div className="franchise">
-          <span className="franchise-name">{dexNumber(d)}</span>
-          <span className="tile-year">Gen {d.gen}</span>
-        </div>
-        <h2 className="tile-name">
-          <span>{d.name}</span>
-        </h2>
-        <div className="tile-set">
-          {d.region} · {d.types.join(' / ')}
-        </div>
-        <div className="tile-value">
-          <span className="price-none">—</span>
-        </div>
-      </div>
-    </button>
   )
 }
 
@@ -445,11 +334,11 @@ function DexTile({
  *
  * Decorative: the name beside it says who it is, so it is hidden from
  * assistive tech and carries an empty alt. Lazy and async, and sized in the
- * markup, because there are up to 294 of them on one page and none of them
+ * markup, because there can be hundreds of them on one page and none of them
  * is the reason the page exists.
  */
-function Head({ card, reserve = false }: { card: Card; reserve?: boolean }) {
-  const src = headSrc(card)
+function Head({ toy, reserve = false }: { toy: Toy; reserve?: boolean }) {
+  const src = headSrc(toy)
   if (!src) return reserve ? <span className="head head-empty" aria-hidden="true" /> : null
   return (
     <img
@@ -465,66 +354,10 @@ function Head({ card, reserve = false }: { card: Card; reserve?: boolean }) {
   )
 }
 
-/**
- * Whatever an easter egg needs on the page: a line of text, a swarm of
- * fireflies, or one card that is not a card.
- */
-function EggStage({ egg }: { egg: Egg | null }) {
-  if (!egg) return null
-  return (
-    <>
-      {egg.cls === 'egg-joel' && (
-        <div aria-hidden="true">
-          {Array.from({ length: 16 }, (_, i) => (
-            <span
-              key={i}
-              className="egg-firefly"
-              style={
-                {
-                  left: `${6 + ((i * 97) % 88)}%`,
-                  animationDelay: `${(i % 8) * 170}ms`,
-                  '--drift': `${((i % 5) - 2) * 26}px`,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </div>
-      )}
-
-
-      {egg.say && (
-        <div className="egg-toast" role="status">
-          <span>{egg.say}</span>
-          {egg.link && <Link to={egg.link.to}>{egg.link.label} →</Link>}
-        </div>
-      )}
-    </>
-  )
-}
-
-type SortKey =
-  | 'oldest'
-  | 'newest'
-  | 'revenue'
-  | 'name'
-  | 'price-high'
-  | 'price-low'
-  | 'pop-high'
-  | 'pop-low'
-  | 'dex'
+type SortKey = 'oldest' | 'newest' | 'revenue' | 'name' | 'price-high' | 'price-low'
 
 const TABS: Tab[] = TAB_IDS
-const SORT_KEYS: SortKey[] = [
-  'oldest',
-  'newest',
-  'revenue',
-  'name',
-  'price-high',
-  'price-low',
-  'pop-high',
-  'pop-low',
-  'dex',
-]
+const SORT_KEYS: SortKey[] = ['oldest', 'newest', 'revenue', 'name', 'price-high', 'price-low']
 const VIEWS: View[] = ['gallery', 'checklist']
 
 /** The tab the site opens on. Must be a member of TABS. */
@@ -533,10 +366,7 @@ const DEFAULT_TAB: Tab = 'rookies'
 /** Every list reads best in the order it happened. */
 const DEFAULT_SORT: Record<Tab, SortKey> = {
   universe: 'oldest',
-  tcg: 'oldest',
   rookies: 'oldest',
-  // The Pokédex's own order is the one every player already knows.
-  pokemon: 'dex',
 }
 
 /**
@@ -556,14 +386,8 @@ type GallerySearch = {
   universe?: string
   sort?: SortKey
   view?: View
-  /** The card open over the grid, if one is. */
-  card?: string
-  /** Pokémon only: generation, region and type, in place of universe. */
-  gen?: string
-  region?: string
-  type?: string
-  /** Pokémon only: true shows each Pokémon's first Pokémon Card Game card. */
-  tcg?: true
+  /** The toy open over the grid, if one is. */
+  toy?: string
 }
 
 /** A query string is user input: take a value only if it is one we issue. */
@@ -584,13 +408,9 @@ function withoutDefaults(s: GallerySearch): GallerySearch {
   if (tab !== DEFAULT_TAB) out.tab = tab
   if (s.q) out.q = s.q
   if (s.universe && s.universe !== 'All') out.universe = s.universe
-  if (s.gen) out.gen = s.gen
-  if (s.region) out.region = s.region
-  if (s.type) out.type = s.type
-  if (s.tcg) out.tcg = true
   if (s.sort && s.sort !== DEFAULT_SORT[tab]) out.sort = s.sort
   if (s.view && s.view !== 'gallery') out.view = s.view
-  if (s.card) out.card = s.card
+  if (s.toy) out.toy = s.toy
   return out
 }
 
@@ -601,8 +421,8 @@ function withoutDefaults(s: GallerySearch): GallerySearch {
    an ordinary visit, which is the whole reason the prose is a separate
    file. */
 if (typeof window !== 'undefined') {
-  const linked = new URLSearchParams(window.location.search).get('card')
-  if (linked) void import('../lib/cardDetails').then((m) => m.loadDetail(linked).catch(() => {}))
+  const linked = new URLSearchParams(window.location.search).get('toy')
+  if (linked) void import('../lib/toyDetails').then((m) => m.loadDetail(linked).catch(() => {}))
 }
 
 /**
@@ -626,10 +446,8 @@ function stripBase(pathname: string): string {
  * Pokemon list, so each one offers names that are actually in it.
  */
 const SEARCH_EXAMPLES: Record<Tab, string> = {
-  rookies: 'Mario, Scooby-Doo, SpongeBob…',
-  universe: 'Disney, Star Wars, Marvel…',
-  tcg: 'Magic, Yu-Gi-Oh!, One Piece…',
-  pokemon: 'Pikachu, Charizard, Mewtwo…',
+  rookies: 'Mickey Mouse, Optimus Prime, Lion-O…',
+  universe: 'Transformers, Disney, Power Rangers…',
 }
 
 /** Shared by this route and the /$list routes, which render the same page. */
@@ -639,22 +457,18 @@ export const gallerySearch = (search: Record<string, unknown>): GallerySearch =>
        resolves. The component reads the path, sees a legacy parameter and
        replaces the URL with the path it means. */
     tab: oneOf(search.tab, TABS),
-    // Longer than the longest set name in the database.
+    // Longer than the longest toy line in the database.
     q: typeof search.q === 'string' ? search.q.slice(0, 100) : undefined,
     universe: typeof search.universe === 'string' ? search.universe : undefined,
-    gen: oneOf(search.gen, GENERATIONS),
-    region: oneOf(search.region, REGIONS),
-    type: oneOf(search.type, TYPES),
-    tcg: search.tcg === true || search.tcg === 'true' || search.tcg === '1' || search.tcg === 1 ? true : undefined,
     sort: oneOf(search.sort, SORT_KEYS),
     view: oneOf(search.view, VIEWS),
-    /* The card being read without leaving the gallery. It is a search
+    /* The toy being read without leaving the gallery. It is a search
        param rather than a route because the grid has to stay mounted
        underneath — that is the whole feature — and because it makes the
        state shareable and undoable with the back button for free. The
-       card's own page at /cards/<id> is still the canonical URL, still
+       toy's own page at /toys/<id> is still the canonical URL, still
        prerendered, and is what the overlay's own link offers. */
-    card: typeof search.card === 'string' ? search.card.slice(0, 80) : undefined,
+    toy: typeof search.toy === 'string' ? search.toy.slice(0, 80) : undefined,
   })
 
 export const Route = createFileRoute('/')({
@@ -693,14 +507,7 @@ export function HomePage() {
   const sort = oneOf(params.sort, SORT_KEYS) ?? DEFAULT_SORT[tab]
   const urlQuery = typeof params.q === 'string' ? params.q.slice(0, 100) : ''
   const requestedUniverse = typeof params.universe === 'string' ? params.universe : 'All'
-  const gen = oneOf(params.gen, GENERATIONS)
-  const region = oneOf(params.region, REGIONS)
-  const dexType = oneOf(params.type, TYPES)
-  const isPokemon = tab === 'pokemon'
-  /* "Pokémon TCG only": game cards only. A Pokémon whose first card was a
-     Bandai Carddass shows its first game card instead. */
-  const tcgOnly = isPokemon && params.tcg === true
-  const openCardId = typeof params.card === 'string' ? params.card : undefined
+  const openToyId = typeof params.toy === 'string' ? params.toy : undefined
 
   /* A link made before the lists became paths. Resolve it to the path it
      means and replace the URL, so the old form never shows in the bar and
@@ -827,108 +634,79 @@ export function HomePage() {
     return () => ro.disconnect()
   }, [])
 
-  /* Easter eggs. Typed with nothing focused, or typed into the search box
-     and entered — see lib/eggs.ts for why Enter rather than the typing. */
-  const egg = useEasterEggs({
-    scrollToCard: (id) => {
-      const el = document.querySelector<HTMLElement>(`a.card-tile[href$="/cards/${id}"]`)
-      if (!el) return
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      el.classList.add('egg-found')
-      setTimeout(() => el.classList.remove('egg-found'), 1800)
-    },
-    setSort: (next) => update({ sort: next as SortKey }),
-    dearestCardId: () =>
-      cards.reduce<{ id: string | null; v: number }>(
-        (best, c) => {
-          const v = priceValue(c) ?? -1
-          return v > best.v ? { id: c.id, v } : best
-        },
-        { id: null, v: -1 },
-      ).id,
-  })
+  /* The peek panel.
 
-  /* The peek panel. See eggs.ts for the other keyboard listener on this page.
-
-     A card page is two screens of reading on a desktop and three and a half
+     A toy page is two screens of reading on a desktop and three and a half
      on a phone, so it is an article and does not belong in a panel. This is
      deliberately not that: the handful of facts you want when deciding
-     whether to open a card at all. Clicking another tile swaps it, which is
+     whether to open a toy at all. Clicking another tile swaps it, which is
      the thing the gallery could not do before — you can go through twenty
-     cards without leaving the grid.
+     toys without leaving the grid.
 
      Desktop only, and not modal. The grid stays live behind it and the page
      simply narrows, so nothing is covered. Below 1024px a tile navigates the
      way it always has, because a panel holding anything useful would be the
      whole screen, which is the page we already have. */
-  const [peek, setPeek] = useState<Card | null>(null)
+  const [peek, setPeek] = useState<Toy | null>(null)
   const peekedTile = useRef<HTMLElement | null>(null)
 
   /* Where Random has been, newest last. Only Random fills it: clicking a tile
      is a deliberate move somewhere else, so it starts the trail again. */
-  const [trail, setTrail] = useState<Card[]>([])
+  const [trail, setTrail] = useState<Toy[]>([])
 
   /* Clicks come faster than images decode. Without this, three quick rolls
      can resolve out of order and leave the panel on the second card. */
   const roll = useRef(0)
 
   /** A tile or checklist row opening the panel, which is not a roll. */
-  const showPeek = useCallback((card: Card, from: HTMLElement | null) => {
+  const showPeek = useCallback((toy: Toy, from: HTMLElement | null) => {
     roll.current++
     peekedTile.current = from
     setTrail([])
-    setPeek(card)
+    setPeek(toy)
   }, [])
 
   /**
-   * Random: one card out of the whole database, every entry equally likely.
+   * Random: one toy out of the whole database, every entry equally likely.
    *
    * Deliberately NOT drawn from the tab you are looking at, and not weighted
-   * by how many lists a card belongs to. Mario sits in Icons, Universe Firsts
-   * and Media; if the draw ran over the lists he would come up three times as
-   * often as a card that sits in one. The pool is the card table itself, so
-   * each entry is one ticket. It is also the only way to reach the handful of
-   * entries that no tab currently lists.
+   * by how many lists a toy belongs to. The pool is the toy table itself, so
+   * each entry is one ticket.
    *
-   * Re-rolling with the panel open never hands back the card already open —
+   * Re-rolling with the panel open never hands back the toy already open —
    * a button that looks like it did nothing reads as broken.
    */
   const openRandom = useCallback(async () => {
-    const open = peek?.id ?? openCardId
-    /* The list on screen, not the whole table. On Pokemon a roll is a
-       Pokemon; on trading card games it is a game's first card. Still one
-       ticket per entry in that list, and deliberately blind to the search
-       box and the filters: Random is for finding something you were not
-       looking for, so narrowing it to what you typed would defeat it. */
-    /* On a phone a roll opens the card's own page rather than the side
-       panel, and a Pokémon with no first card identified has no page: drawing
-       one led to a 404. There, the draw is from the entries that have one. */
+    const open = peek?.id ?? openToyId
+    /* The list on screen, not the whole table. Still one ticket per entry in
+       that list, and deliberately blind to the search box and the filters:
+       Random is for finding something you were not looking for. */
     const wide = window.matchMedia('(min-width: 1024px)').matches
-    const pool = wide ? cardsInTab(tab) : cardsInTab(tab).filter((c) => !c.virtual)
-    let card = pool[Math.floor(Math.random() * pool.length)]
+    const pool = toysInTab(tab)
+    let toy = pool[Math.floor(Math.random() * pool.length)]
     if (open && pool.length > 1) {
-      while (card.id === open) card = pool[Math.floor(Math.random() * pool.length)]
+      while (toy.id === open) toy = pool[Math.floor(Math.random() * pool.length)]
     }
     if (!wide) {
-      navigate({ to: '/cards/$cardId', params: { cardId: card.id } })
+      navigate({ to: '/toys/$toyId', params: { toyId: toy.id } })
       return
     }
     const token = ++roll.current
     /* The <img> element survives the swap, so changing its src re-lays the
-       panel out at once while the pixels still show the old card: you watch
-       the card you were reading jump to the next one's size and only then
+       panel out at once while the pixels still show the old toy: you watch
+       the toy you were reading jump to the next one's size and only then
        become the next one. Decoding first makes the change a single frame.
        It is capped, so a cold image on a slow line delays the click by a
        quarter second rather than swallowing it. */
-    if (card.image) await decoded(thumbSrc(card.image))
+    if (toy.image) await decoded(thumbSrc(toy.image))
     /* A later click already won. Drop this one rather than overwriting it. */
     if (token !== roll.current) return
     /* No tile to come back to — focus stays on the button, so you can hit it
        again and again without reaching for the mouse. */
     peekedTile.current = null
     if (peek) setTrail((t) => [...t, peek].slice(-MAX_TRAIL))
-    setPeek(card)
-  }, [peek, openCardId, navigate, tab])
+    setPeek(toy)
+  }, [peek, openToyId, navigate, tab])
 
   /** Back to the card the last roll replaced. Already decoded, so instant. */
   const goBack = useCallback(() => {
@@ -952,7 +730,7 @@ export function HomePage() {
     /* The entry this panel is summarising is the one most likely to be
        opened next, and its prose is a separate 130KB chunk. Fetching it now
        means the overlay has nothing to wait for later. */
-    void import('../lib/cardDetails').then((m) => m.loadDetail(peek.id).catch(() => {}))
+    void import('../lib/toyDetails').then((m) => m.loadDetail(peek.id).catch(() => {}))
     document.documentElement.classList.add('has-peek')
     const onKey = (e: KeyboardEvent) => {
       // The overlay is on top, so Escape belongs to it first.
@@ -965,62 +743,62 @@ export function HomePage() {
     }
   }, [peek, closePeek])
 
-  /* The overlay: a whole card entry, over the grid, without leaving it.
+  /* The overlay: a whole toy entry, over the grid, without leaving it.
 
      The grid stays mounted, so closing lands exactly where you were with no
-     scroll restoration involved, and the pager inside swaps the card under
-     the overlay instead of navigating. The content is components/CardDetail
-     — the same component the card's own page renders, not a copy of it.
+     scroll restoration involved, and the pager inside swaps the toy under
+     the overlay instead of navigating. The content is components/ToyDetail
+     — the same component the toy's own page renders, not a copy of it.
 
      The detail data is asked for here rather than imported, for the reason
-     the card route asks for it: a static import would put 130KB of prose
-     back into the home page's first load. */
-  const [openCard, setOpenCard] = useState<FullCard | null>(null)
+     the toy route asks for it: a static import would put the prose back
+     into the home page's first load. */
+  const [openToy, setOpenToy] = useState<FullToy | null>(null)
   useEffect(() => {
-    if (!openCardId) {
-      setOpenCard(null)
+    if (!openToyId) {
+      setOpenToy(null)
       return
     }
-    const card = cards.find((c) => c.id === openCardId)
-    if (!card) return
-    /* A ?card= link shared to a phone would otherwise land on the gallery
+    const toy = toys.find((c) => c.id === openToyId)
+    if (!toy) return
+    /* A ?toy= link shared to a phone would otherwise land on the gallery
        with the overlay suppressed and no sign of what was meant. Below the
-       width where the overlay exists, the link resolves to the card's own
+       width where the overlay exists, the link resolves to the toy's own
        page — which is the canonical URL for it anyway. */
     if (!window.matchMedia('(min-width: 1024px)').matches) {
-      navigate({ to: '/cards/$cardId', params: { cardId: card.id }, replace: true })
+      navigate({ to: '/toys/$toyId', params: { toyId: toy.id }, replace: true })
       return
     }
     let live = true
-    import('../lib/cardDetails')
-      .then(({ loadFullCard }) => loadFullCard(card))
+    import('../lib/toyDetails')
+      .then(({ loadFullToy }) => loadFullToy(toy))
       .then((full) => {
-        if (live) setOpenCard(full)
+        if (live) setOpenToy(full)
       })
       .catch(() => {})
     return () => {
       live = false
     }
-  }, [openCardId, navigate])
+  }, [openToyId, navigate])
 
-  const closeCard = useCallback(() => {
-    update({ card: undefined })
+  const closeToy = useCallback(() => {
+    update({ toy: undefined })
   }, [])
 
   useEffect(() => {
-    if (!openCardId) return
+    if (!openToyId) return
     document.documentElement.classList.add('has-overlay')
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeCard()
+      if (e.key === 'Escape') closeToy()
     }
     window.addEventListener('keydown', onKey)
     return () => {
       document.documentElement.classList.remove('has-overlay')
       window.removeEventListener('keydown', onKey)
     }
-  }, [openCardId, closeCard])
+  }, [openToyId, closeToy])
 
-  const inTab = useMemo(() => (tcgOnly ? pokemonListTcg : cardsInTab(tab)), [tab, tcgOnly])
+  const inTab = useMemo(() => toysInTab(tab), [tab])
 
   /**
    * How many cards sit behind each filter. These are three constants over a
@@ -1030,7 +808,7 @@ export function HomePage() {
    */
   const tabCounts = useMemo(
     () =>
-      Object.fromEntries(TABS.map((t) => [t, cardsInTab(t).length])) as Record<Tab, number>,
+      Object.fromEntries(TABS.map((t) => [t, toysInTab(t).length])) as Record<Tab, number>,
     [],
   )
 
@@ -1059,52 +837,25 @@ export function HomePage() {
 
   /** Whether anything inside the collapsed drawer is actually doing work. */
   const filtersChanged =
-    universe !== 'All' || !!gen || !!region || !!dexType || tcgOnly || sort !== DEFAULT_SORT[tab] || view !== 'gallery'
+    universe !== 'All' || sort !== DEFAULT_SORT[tab] || view !== 'gallery'
 
   const filtered = useMemo(() => {
-    // Folded, so "pokemon" finds Pokémon and "pepe" finds Pepé Le Pew.
+    // Folded, so "pokemon" finds Pokémon and "ben10" finds Ben 10.
     const query = fold(search.trim())
-    const result = inTab.filter((card) => {
-      const matchesQuery = query === '' || matchesSearch(card, query)
-      /* The Pokémon list is all one universe, so its filters are the
-         Pokédex's own: generation, region and type. A type matches either
-         of a Pokémon's two. */
-      if (isPokemon) {
-        const d = card.dex
-        if (!d) return false
-        return (
-          matchesQuery &&
-          (!gen || d.gen === gen) &&
-          (!region || d.region === region) &&
-          (!dexType || d.types.includes(dexType))
-        )
-      }
-      const matchesUniverse = universe === 'All' || getUniverse(card.franchise) === universe
+    const result = inTab.filter((toy) => {
+      const matchesQuery = query === '' || matchesSearch(toy, query)
+      const matchesUniverse = universe === 'All' || getUniverse(toy.franchise) === universe
       return matchesUniverse && matchesQuery
     })
 
     return result.sort((a, b) => {
-      if (sort === 'dex') return (a.dex?.no ?? 9999) - (b.dex?.no ?? 9999)
-      if (sort === 'name') return getCardDisplay(a).title.localeCompare(getCardDisplay(b).title)
-      if (sort === 'pop-high' || sort === 'pop-low') {
-        const aPop = popValue(a)
-        const bPop = popValue(b)
-        // Most cards have no figure yet — PSA's report has to be read one set
-        // at a time. Those sort last either way rather than reading as a
-        // population of nothing.
-        if (aPop === null && bPop === null) return compareChronologically(a, b)
-        if (aPop === null) return 1
-        if (bPop === null) return -1
-        if (aPop === bPop) return compareChronologically(a, b)
-        return sort === 'pop-high' ? bPop - aPop : aPop - bPop
-      }
+      if (sort === 'name') return getToyDisplay(a).title.localeCompare(getToyDisplay(b).title)
       if (sort === 'price-high' || sort === 'price-low') {
         const aValue = priceValue(a)
         const bValue = priceValue(b)
-        // 42 entries carry no figure at all — a character with no card, or a
-        // card with no sales to read. They sort last whichever way the list
-        // points, rather than stacking up at the cheap end as if they were
-        // worth nothing.
+        // Entries with no figure yet sort last whichever way the list points,
+        // rather than stacking up at the cheap end as if they were worth
+        // nothing.
         if (aValue === null && bValue === null) return compareChronologically(a, b)
         if (aValue === null) return 1
         if (bValue === null) return -1
@@ -1112,7 +863,7 @@ export function HomePage() {
         return sort === 'price-high' ? bValue - aValue : aValue - bValue
       }
       if (sort === 'revenue') {
-        // TCG-only entries have no media revenue figure — sort those last.
+        // Entries without a media revenue figure sort last.
         if (a.revenueBillions === null && b.revenueBillions === null) return compareChronologically(a, b)
         if (a.revenueBillions === null) return 1
         if (b.revenueBillions === null) return -1
@@ -1120,7 +871,7 @@ export function HomePage() {
       }
       return compareChronologically(a, b, sort === 'newest')
     })
-  }, [inTab, search, universe, sort, isPokemon, gen, region, dexType])
+  }, [inTab, search, universe, sort])
 
   /* Said only when a filter has actually narrowed the list; the tab pill
      already gives the full count. Empty otherwise, in a slot that stays. */
@@ -1144,7 +895,7 @@ export function HomePage() {
   function goTo(nextTab: Tab, nextView: View, keep?: GallerySearch) {
     navigate({
       to: listPath(nextTab, nextView),
-      search: () => withoutDefaults({ q: params.q, card: params.card, ...keep }),
+      search: () => withoutDefaults({ q: params.q, toy: params.toy, ...keep }),
       resetScroll: false,
     } as unknown as NavArgs)
   }
@@ -1178,10 +929,6 @@ export function HomePage() {
     update({
       q: undefined,
       universe: undefined,
-      gen: undefined,
-      region: undefined,
-      type: undefined,
-      tcg: undefined,
       sort: DEFAULT_SORT[tab],
     })
   }
@@ -1194,11 +941,10 @@ export function HomePage() {
         <p className="not-found-code">404</p>
         <h1>No list by that name</h1>
         <p className="not-found-note">
-          The collection comes in four lists: rookies, franchise firsts, trading card games and
-          Pokémon.
+          The collection comes in two lists: rookies and franchise firsts.
         </p>
         <Link to="/" className="not-found-link">
-          Browse all {cards.length} cards
+          Browse all {toys.length} toys
         </Link>
       </div>
     )
@@ -1407,72 +1153,21 @@ export function HomePage() {
 
           {/* The control filters by universe — Disney, Marvel — not by the
               franchise field, so the label says universe. */}
-          {isPokemon ? (
-            /* Three filters in place of Universe: the whole list is one
-               universe, and these are the three ways players actually sort
-               the Pokédex. Each is the width the Universe pill was not, but
-               fixed, so moving between lists moves nothing else. */
-            <>
-              <label className="control pill-select w-dex">
-                <span className="pill-label">Gen</span>
-                <select value={gen ?? ''} onChange={(e) => update({ gen: e.target.value || undefined })}>
-                  <option value="">All</option>
-                  {GENERATIONS.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="control pill-select w-dex">
-                <span className="pill-label">Region</span>
-                <select value={region ?? ''} onChange={(e) => update({ region: e.target.value || undefined })}>
-                  <option value="">All</option>
-                  {REGIONS.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="control pill-select w-dex">
-                <span className="pill-label">Type</span>
-                <select value={dexType ?? ''} onChange={(e) => update({ type: e.target.value || undefined })}>
-                  <option value="">All</option>
-                  {TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="control pill-check">
-                <input
-                  type="checkbox"
-                  checked={tcgOnly}
-                  onChange={(e) => update({ tcg: e.target.checked ? true : undefined })}
-                />
-                <span>Pokémon TCG only</span>
-              </label>
-            </>
-          ) : (
-            <label className="control pill-select w-universe">
-              <span className="pill-label">Franchise</span>
-              <select value={universe} onChange={(e) => update({ universe: e.target.value })}>
-                <option value="All">All ({inTab.length})</option>
-                {universes.map(([name, count]) => (
-                  <option key={name} value={name}>
-                    {name} ({count})
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <label className="control pill-select w-universe">
+            <span className="pill-label">Franchise</span>
+            <select value={universe} onChange={(e) => update({ universe: e.target.value })}>
+              <option value="All">All ({inTab.length})</option>
+              {universes.map(([name, count]) => (
+                <option key={name} value={name}>
+                  {name} ({count})
+                </option>
+              ))}
+            </select>
+          </label>
 
           <label className="control pill-select w-sort">
             <span className="pill-label">Sort</span>
             <select value={sort} onChange={(e) => update({ sort: e.target.value as SortKey })}>
-              {isPokemon && <option value="dex">Pokédex order</option>}
               <option value="revenue">Franchise revenue</option>
               <option value="oldest">Oldest first</option>
               <option value="newest">Newest first</option>
@@ -1481,8 +1176,6 @@ export function HomePage() {
                   to low)" was not, and paired they read unambiguously. */}
               <option value="price-high">Highest price</option>
               <option value="price-low">Lowest price</option>
-              <option value="pop-high">Most PSA graded</option>
-              <option value="pop-low">Fewest PSA graded</option>
             </select>
           </label>
 
@@ -1512,7 +1205,7 @@ export function HomePage() {
           one h1 per page, and on this page the collection is the subject. */}
       {/* The hero carries the page's h1 where it is shown. Everywhere else
           this does, so every list page still has exactly one. */}
-      {!showHero && <h1 className="sr-only">Fictional Rookie Cards, {TAB_LABELS[tab]}</h1>}
+      {!showHero && <h1 className="sr-only">Rookie Toys, {TAB_LABELS[tab]}</h1>}
       {/* The caption that sat here restated the masthead tagline almost word
           for word, and the two together pushed the first card to 68% down a
           phone screen. The tab a reader just pressed says which list they are
@@ -1525,7 +1218,7 @@ export function HomePage() {
           the moment it was needed. It sits outside both views now. */}
       {filtered.length === 0 && (
         <div className="empty-state">
-          <p>No cards match your search.</p>
+          <p>No toys match your search.</p>
           <button className="reset-filters" onClick={resetFilters}>
             Reset all filters
           </button>
@@ -1546,17 +1239,17 @@ export function HomePage() {
             </colgroup>
             <thead>
               <tr>
-                <th className="col-year">{isPokemon ? 'No.' : 'Year'}</th>
+                <th className="col-year">Year</th>
                 {/* On Franchise firsts a row is named by its franchise, so the
                     two columns swap: the header said Character over a column
-                    of Disney, DC and Marvel, beside a second Franchise column
+                    of Disney and Marvel, beside a second Franchise column
                     saying the same thing again. */}
                 <th>{tab === 'universe' ? 'Franchise' : 'Character'}</th>
-                <th>{isPokemon ? 'Type' : tab === 'universe' ? 'Character' : 'Franchise'}</th>
+                <th>{tab === 'universe' ? 'Character' : 'Franchise'}</th>
                 {/* Revenue belongs to a ranked media franchise, and only some
                     universes have one, so the column would be mostly dashes.
-                    The figure is still on the card's own page. */}
-                <th>Set</th>
+                    The figure is still on the toy's own page. */}
+                <th>Toy</th>
                 {/* The column a collector scans for. The gallery shows it on
                     every tile; leaving it out of the checklist made the denser
                     view the less useful one. */}
@@ -1564,13 +1257,11 @@ export function HomePage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((card) => {
-                const display = getCardDisplay(card, tab)
+              {filtered.map((toy) => {
+                const display = getToyDisplay(toy, tab)
                 return (
-                  <tr key={card.id} className={peek?.id === card.id ? 'is-peeked' : undefined}>
-                    {/* On the Pokémon list the first column is the Pokédex
-                        number: an uncarded Pokémon has no card year to show. */}
-                    <td className="col-year">{isPokemon && card.dex ? dexNumber(card.dex) : card.year}</td>
+                  <tr key={toy.id} className={peek?.id === toy.id ? 'is-peeked' : undefined}>
+                    <td className="col-year">{toy.year}</td>
                     <td>
                       {/* The link stretches over the whole row, so the row is
                           clickable without giving up a real keyboard target.
@@ -1580,63 +1271,44 @@ export function HomePage() {
                           views and the one you scan when you are comparing,
                           so being able to look at an entry without losing the
                           row you were on matters more here, not less. */}
-                      {card.virtual ? (
-                        <button
-                          type="button"
-                          className="row-link row-link-plain"
-                          onClick={(e) => {
-                            if (window.matchMedia('(min-width: 1024px)').matches) showPeek(card, e.currentTarget)
-                          }}
-                        >
-                          <Head card={card} reserve />
-                          {card.character}
-                        </button>
-                      ) : (
                       <Link
-                        to="/cards/$cardId"
-                        params={{ cardId: card.id }}
+                        to="/toys/$toyId"
+                        params={{ toyId: toy.id }}
                         className="row-link"
                         onClick={(e) => {
                           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
                           if (!window.matchMedia('(min-width: 1024px)').matches) return
                           e.preventDefault()
-                          showPeek(card, e.currentTarget)
+                          showPeek(toy, e.currentTarget)
                         }}
                       >
                         {/* A column of names reads as a column only if they
-                            share a left edge. Without the gap, the 98 with no
-                            headshot started 32px left of the rest. */}
-                        <Head card={card} reserve />
+                            share a left edge. Without the gap, entries with
+                            no headshot started 32px left of the rest. */}
+                        <Head toy={toy} reserve />
                         {display.title}
                       </Link>
-                      )}
                     </td>
-                    {/* Same column, same width: on the Pokémon list it is the
-                        types, since every row would otherwise say Pokémon. */}
                     <td className="col-franchise">
-                      {isPokemon && card.dex
-                        ? card.dex.types.join(' / ')
-                        : tab === 'universe'
-                          ? card.character
-                          : getUniverse(card.franchise)}
+                      {tab === 'universe' ? toy.character : getUniverse(toy.franchise)}
                     </td>
-                    {/* An identifier, not prose — see the card page. */}
+                    {/* An identifier, not prose — see the toy page. */}
                     <td className="col-set" translate="no">
                       {/* The span is load-bearing: a td cannot carry the
                           line clamp, because a table cell's display is
                           blockified whatever it is set to. */}
-                      <span className="set-clamp">{card.setInfo}</span>
+                      <span className="set-clamp">{toy.toyInfo}</span>
                     </td>
                     <td className="col-value">
-                      {listPrice(card) ? (
+                      {listPrice(toy) ? (
                         <>
-                          {PRICE_BASIS_LABEL[card.priceBasis] && (
-                            <span className="price-basis">{PRICE_BASIS_LABEL[card.priceBasis]}</span>
+                          {PRICE_BASIS_LABEL[toy.priceBasis] && (
+                            <span className="price-basis">{PRICE_BASIS_LABEL[toy.priceBasis]}</span>
                           )}
-                          {listPrice(card)}
+                          {listPrice(toy)}
                         </>
                       ) : (
-                        <span className="price-none" title="On the entry: this card's figure is a graded sale">
+                        <span className="price-none" title="On the entry: this toy's figure is a graded sale">
                           —
                         </span>
                       )}
@@ -1650,49 +1322,47 @@ export function HomePage() {
       )}
 
       <PeekPanel
-        card={peek}
+        toy={peek}
         onBack={trail.length > 0 ? goBack : undefined}
         onClose={closePeek}
         /* The peek is deliberately left open. Closing it first took the
-           360px back off the page, which re-columned all 298 tiles a frame
+           360px back off the page, which re-columned all tiles a frame
            before the overlay arrived to cover them — the flash. It sits
            under the scrim instead, and is still there when the overlay
            closes, which is also where you were. */
-        onOpenFull={(id) => update({ card: id })}
+        onOpenFull={(id) => update({ toy: id })}
       />
 
-      {openCardId && (
-        <div className="overlay-scrim" onClick={closeCard}>
+      {openToyId && (
+        <div className="overlay-scrim" onClick={closeToy}>
           <div
             className="overlay-sheet"
             role="dialog"
             aria-modal="true"
-            aria-label={openCard ? `${openCard.character}, full entry` : 'Loading entry'}
+            aria-label={openToy ? `${openToy.character}, full entry` : 'Loading entry'}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               className="overlay-close"
-              onClick={closeCard}
+              onClick={closeToy}
               aria-label="Close entry"
             >
               ✕
             </button>
-            {/* The list card draws the sheet immediately — photograph, name,
-                set line, open question, price — and the prose fills in under
+            {/* The list toy draws the sheet immediately — photograph, name,
+                toy line, open question, price — and the prose fills in under
                 it when its chunk lands. An empty sheet that fills a beat
                 later is the flicker; this has nothing empty in it. */}
-            {(openCard ?? cards.find((c) => c.id === openCardId)) && (
-              <CardDetail
-                card={openCard ?? cards.find((c) => c.id === openCardId)!}
-                onOpenCard={(id) => update({ card: id })}
+            {(openToy ?? toys.find((c) => c.id === openToyId)) && (
+              <ToyDetail
+                toy={openToy ?? toys.find((c) => c.id === openToyId)!}
+                onOpenToy={(id) => update({ toy: id })}
               />
             )}
           </div>
         </div>
       )}
-
-      <EggStage egg={egg} />
 
       {/* With no matches the grid would still draw its top and bottom rules,
           stacking two stray hairlines under the empty state. */}
@@ -1701,32 +1371,19 @@ export function HomePage() {
           view === 'checklist' || filtered.length === 0 ? 'card-grid is-hidden' : 'card-grid'
         }
       >
-        {filtered.map((card) => {
-          if (card.virtual) {
-            return (
-              <DexTile
-                key={card.id}
-                card={card}
-                peeked={peek?.id === card.id}
-                onOpen={(el) => showPeek(card, el)}
-              />
-            )
-          }
-          const display = getCardDisplay(card, tab)
+        {filtered.map((toy) => {
+          const display = getToyDisplay(toy, tab)
           return (
             <Link
-              key={card.id}
-              to="/cards/$cardId"
-              params={{ cardId: card.id }}
-              /* Only read by the "first" easter egg, which stamps them. */
-              data-first={isUniverseFirst(card) ? '' : undefined}
-              /* The thumbnail you click grows into the card page's photograph
+              key={toy.id}
+              to="/toys/$toyId"
+              params={{ toyId: toy.id }}
+              /* The thumbnail you click grows into the toy page's photograph
                  rather than the page simply being replaced. A view-transition
-                 name has to be unique on the page, and there are 331 tiles, so
-                 exactly one carries it: the one being opened. The class comes
-                 off on the way back. */
+                 name has to be unique on the page, so exactly one carries it:
+                 the one being opened. The class comes off on the way back. */
               viewTransition
-              className={`card-tile${peek?.id === card.id ? ' is-peeked' : ''}`}
+              className={`card-tile${peek?.id === toy.id ? ' is-peeked' : ''}`}
               onClick={(e) => {
                 /* Anything that means "open this somewhere else" is left
                    alone: a modifier click, a middle click, a click with the
@@ -1735,7 +1392,7 @@ export function HomePage() {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
                 if (window.matchMedia('(min-width: 1024px)').matches) {
                   e.preventDefault()
-                  showPeek(card, e.currentTarget)
+                  showPeek(toy, e.currentTarget)
                   return
                 }
                 document
@@ -1747,21 +1404,19 @@ export function HomePage() {
               <div className="tile-thumb">
                 {/* The gallery draws these at about 300px wide, so it loads the
                     480px thumbnail rather than the 800px original — a third of
-                    the bytes for a tile nobody can tell apart. The card's own
+                    the bytes for a tile nobody can tell apart. The toy's own
                     page still shows the full-size file. */}
-                {card.image ? (
+                {toy.image ? (
                   <img
-                    /* The thumbnails are WebP, the full-size cards are not.
-                        The gallery loads a few hundred of these and a card
-                        page loads one, so the format that halves the bytes
-                        goes where the bytes are. The full-size files stay
-                        JPEG because they are also the social preview image,
-                        and X will not render a WebP one. cards.json names
-                        the JPEG; the extension is swapped here rather than
-                        stored twice. */
-                      src={thumbSrc(card.image)}
+                    /* The thumbnails are WebP, the full-size toys are not.
+                       The gallery loads a few hundred of these and a toy
+                       page loads one, so the format that halves the bytes
+                       goes where the bytes are. toys.json names the JPEG;
+                       the extension is swapped here rather than stored
+                       twice. */
+                    src={thumbSrc(toy.image)}
                     onError={retryImage}
-                    alt={card.character}
+                    alt={toy.character}
                     /* Every thumbnail is generated at 480x672 by
                        scripts/images/reprocess.sh, so the ratio is known and
                        fixed. .tile-thumb already reserves the box with
@@ -1773,81 +1428,52 @@ export function HomePage() {
                     decoding="async"
                   />
                 ) : (
-                  card.dex ? (
-                    /* A Pokémon whose first card is named but not yet
-                       photographed: the official artwork, saying so, rather
-                       than a question mark that suggests nothing is known. */
-                    <>
-                      <img
-                        className="dex-art"
-                        src={dexArt(card)!}
-                        alt={card.character}
-                        width={240}
-                        height={240}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <span className="dex-uncarded">Photograph still to come</span>
-                    </>
-                  ) : (
                   <div className="no-card-art">
                     <span className="no-card-mark">?</span>
-                    <span className="no-card-label">{NO_CARD_LABEL[cardStatus(card)]}</span>
+                    <span className="no-card-label">{NO_TOY_LABEL[toyStatus(toy)]}</span>
                   </div>
-                  )
                 )}
               </div>
               <div className="card-tile-info">
                 {/* Franchise, year, and the money when that is what we sorted by
-                    — one mono line, the way a listing reads.
-
-                    The open-question flag rides on the end of this line. It
-                    used to be a bordered UNRESOLVED chip under the set, but it
-                    appears on 116 of 289 tiles: at 40% density it read as
-                    texture rather than a flag, and spent the brand accent
-                    across most of the grid. The card's own page still carries
-                    the full note, where there is room to say what is open. */}
+                    — one mono line, the way a listing reads. The open question
+                    is on the entry, where there is room to say what is open. */}
                 {/* Two halves, not one run of text: the name truncates and
                     the year holds the right edge, so a long franchise can
                     never push the line onto a second row. */}
                 <div className="franchise">
-                  {/* A dot used to sit here on every tile whose entry had
-                      an open question. That is 155 of 333 tiles, so it marked
-                      nothing: it read as decoration, in the one colour the
-                      page uses for things that matter. The open question is
-                      still on the entry, where it can be read. */}
                   <span className="franchise-name">{display.badge}</span>
-                  {/* Universe Firsts is a shelf of universes, and the
+                  {/* Franchise Firsts is a shelf of universes, and the
                       universe is the headline there; the year is detail that
-                      belongs on the card's own page. */}
+                      belongs on the toy's own page. */}
                   {tab !== 'universe' && (
                     <span className="tile-year tabular">
-                      {sort === 'revenue' && card.revenueBillions !== null
-                        ? `$${card.revenueBillions}B`
-                        : card.year}
+                      {sort === 'revenue' && toy.revenueBillions !== null
+                        ? `$${toy.revenueBillions}B`
+                        : toy.year}
                     </span>
                   )}
                 </div>
                 {/* The face beside the name, so a glance at the grid says
-                    which character a card is of before the eye reaches the
-                    set line. See headSrc for why 98 cards have none. */}
+                    which character a toy is of before the eye reaches the
+                    toy line. */}
                 <h2 className="tile-name">
-                  <Head card={card} />
+                  <Head toy={toy} />
                   <span>{display.title}</span>
                 </h2>
                 <div className="tile-set" translate="no">
-                  {card.setInfo}
+                  {toy.toyInfo}
                 </div>
-                {/* One kind of number in a list. See listPrice: a graded or
-                    sealed figure is left to the entry, where it can say which
-                    grade it is. */}
+                {/* One kind of number in a list. See listPrice: a graded
+                    figure is left to the entry, where it can say which grade
+                    it is. */}
                 <div className="tile-value">
-                  {listPrice(card) ? (
+                  {listPrice(toy) ? (
                     <>
-                      {PRICE_BASIS_LABEL[card.priceBasis] && (
-                        <span className="price-basis">{PRICE_BASIS_LABEL[card.priceBasis]}</span>
+                      {PRICE_BASIS_LABEL[toy.priceBasis] && (
+                        <span className="price-basis">{PRICE_BASIS_LABEL[toy.priceBasis]}</span>
                       )}
-                      {listPrice(card)}
+                      {listPrice(toy)}
                     </>
                   ) : (
                     <span className="price-none">—</span>

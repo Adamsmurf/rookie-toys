@@ -5,30 +5,41 @@ interface Source {
   url: string
 }
 
-type Category = 'media' | 'tcg' | 'icons'
+type Category = 'media' | 'rookies'
 
 const CATEGORY_LABELS: Record<Category, string> = {
   media: 'Media Franchises',
-  tcg: 'Trading Card Games',
-  icons: 'Icons',
+  rookies: 'Rookies',
 }
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[]
 
-interface Card {
+const REGIONS = ['US', 'JP', 'EU'] as const
+
+type Region = (typeof REGIONS)[number]
+
+/**
+ * One toy, merged: the core fields the gallery reads, plus the prose fields
+ * that only the toy's own page reads. The save endpoint splits them back
+ * apart (see vite.config.ts).
+ */
+interface Toy {
   id: string
   franchise: string
   character: string
   year: number
-  setInfo: string
+  toyInfo: string
+  maker: string
+  toyLine: string
+  region: Region
   description: string
   funFacts: string[]
   estimatedValue: string
   rawPriceUsd: string
   priceBasis: string
   image: string
-  noCardReason: string
-  /** Which tabs this card appears in. A card with none is invisible on the site. */
+  noToyReason: string
+  /** Which tabs this toy appears in. A toy with none is invisible on the site. */
   categories: Category[]
   mediaRank: number | null
   revenueBillions: number | null
@@ -55,21 +66,24 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-function blankCard(): Card {
+function blankToy(): Toy {
   return {
     id: '',
     franchise: '',
     character: '',
     year: new Date().getFullYear(),
-    setInfo: '',
+    toyInfo: '',
+    maker: '',
+    toyLine: '',
+    region: 'US',
     description: '',
     funFacts: [],
     estimatedValue: '',
     rawPriceUsd: '',
-    priceBasis: 'raw',
+    priceBasis: 'none',
     image: '',
-    noCardReason: '',
-    categories: ['media'],
+    noToyReason: '',
+    categories: ['rookies'],
     mediaRank: null,
     revenueBillions: null,
     note: '',
@@ -78,7 +92,7 @@ function blankCard(): Card {
 }
 
 export default function App() {
-  const [cards, setCards] = useState<Card[] | null>(null)
+  const [toys, setToys] = useState<Toy[] | null>(null)
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -87,66 +101,70 @@ export default function App() {
     fetch('/api/cards')
       .then((res) => res.json())
       // Older entries predate some fields, so fill them in rather than crash on them.
-      .then((loaded: Card[]) =>
-        setCards(
-          loaded.map((card) => ({
-            ...card,
-            sources: card.sources ?? [],
-            categories: card.categories ?? [],
+      .then((loaded: Toy[]) =>
+        setToys(
+          loaded.map((toy) => ({
+            ...toy,
+            sources: toy.sources ?? [],
+            categories: toy.categories ?? [],
+            funFacts: toy.funFacts ?? [],
+            region: toy.region ?? 'US',
+            maker: toy.maker ?? '',
+            toyLine: toy.toyLine ?? '',
           })),
         ),
       )
   }, [])
 
-  function updateEditingCard(patch: Partial<Card>) {
-    if (cards === null || editingIndex === null) return
-    setCards(cards.map((card, i) => (i === editingIndex ? { ...card, ...patch } : card)))
+  function updateEditingToy(patch: Partial<Toy>) {
+    if (toys === null || editingIndex === null) return
+    setToys(toys.map((toy, i) => (i === editingIndex ? { ...toy, ...patch } : toy)))
     setSaveState('idle')
   }
 
-  function handleAddCard() {
-    if (cards === null) return
-    setCards([...cards, blankCard()])
-    setEditingIndex(cards.length)
+  function handleAddToy() {
+    if (toys === null) return
+    setToys([...toys, blankToy()])
+    setEditingIndex(toys.length)
   }
 
-  function handleDeleteCard(index: number) {
-    if (cards === null) return
-    setCards(cards.filter((_, i) => i !== index))
+  function handleDeleteToy(index: number) {
+    if (toys === null) return
+    setToys(toys.filter((_, i) => i !== index))
     if (editingIndex === index) setEditingIndex(null)
     setSaveState('idle')
   }
 
   function updateFact(index: number, value: string) {
-    if (!editingCard) return
-    const funFacts = editingCard.funFacts.map((fact, i) => (i === index ? value : fact))
-    updateEditingCard({ funFacts })
+    if (!editingToy) return
+    const funFacts = editingToy.funFacts.map((fact, i) => (i === index ? value : fact))
+    updateEditingToy({ funFacts })
   }
 
   function addFact() {
-    if (!editingCard) return
-    updateEditingCard({ funFacts: [...editingCard.funFacts, ''] })
+    if (!editingToy) return
+    updateEditingToy({ funFacts: [...editingToy.funFacts, ''] })
   }
 
   function removeFact(index: number) {
-    if (!editingCard) return
-    updateEditingCard({ funFacts: editingCard.funFacts.filter((_, i) => i !== index) })
+    if (!editingToy) return
+    updateEditingToy({ funFacts: editingToy.funFacts.filter((_, i) => i !== index) })
   }
 
   function updateSource(index: number, patch: Partial<Source>) {
-    if (!editingCard) return
-    const sources = editingCard.sources.map((source, i) => (i === index ? { ...source, ...patch } : source))
-    updateEditingCard({ sources })
+    if (!editingToy) return
+    const sources = editingToy.sources.map((source, i) => (i === index ? { ...source, ...patch } : source))
+    updateEditingToy({ sources })
   }
 
   function addSource() {
-    if (!editingCard) return
-    updateEditingCard({ sources: [...editingCard.sources, { label: '', url: '' }] })
+    if (!editingToy) return
+    updateEditingToy({ sources: [...editingToy.sources, { label: '', url: '' }] })
   }
 
   function removeSource(index: number) {
-    if (!editingCard) return
-    updateEditingCard({ sources: editingCard.sources.filter((_, i) => i !== index) })
+    if (!editingToy) return
+    updateEditingToy({ sources: editingToy.sources.filter((_, i) => i !== index) })
   }
 
   function handleImageChange(e: ChangeEvent<HTMLInputElement>) {
@@ -156,7 +174,7 @@ export default function App() {
     const reader = new FileReader()
     reader.onload = async () => {
       const dataUrl = reader.result as string
-      updateEditingCard({ imagePreview: dataUrl })
+      updateEditingToy({ imagePreview: dataUrl })
 
       const res = await fetch('/api/upload-image', {
         method: 'POST',
@@ -165,20 +183,20 @@ export default function App() {
       })
       const result = await res.json()
       if (result.ok) {
-        updateEditingCard({ image: result.filename })
+        updateEditingToy({ image: result.filename })
       }
     }
     reader.readAsDataURL(file)
   }
 
   async function handleSaveAll() {
-    if (cards === null) return
+    if (toys === null) return
     setSaveState('saving')
 
-    const usedIds = new Set(cards.map((c) => c.id).filter(Boolean))
-    const finalCards = cards.map((card) => {
-      if (card.id) return card
-      let base = slugify(card.character) || 'card'
+    const usedIds = new Set(toys.map((t) => t.id).filter(Boolean))
+    const finalToys = toys.map((toy) => {
+      if (toy.id) return toy
+      let base = slugify(toy.character) || 'toy'
       let id = base
       let n = 2
       while (usedIds.has(id)) {
@@ -186,26 +204,26 @@ export default function App() {
         n++
       }
       usedIds.add(id)
-      return { ...card, id }
+      return { ...toy, id }
     })
 
-    const cleanCards = finalCards.map(({ imagePreview: _imagePreview, ...rest }) => rest)
+    const cleanToys = finalToys.map(({ imagePreview: _imagePreview, ...rest }) => rest)
 
     try {
       const res = await fetch('/api/cards', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(cleanCards),
+        body: JSON.stringify(cleanToys),
       })
       if (!res.ok) throw new Error('Save failed')
-      setCards(finalCards)
+      setToys(finalToys)
       setSaveState('saved')
     } catch {
       setSaveState('error')
     }
   }
 
-  if (cards === null) {
+  if (toys === null) {
     return (
       <main style={{ padding: '2rem' }}>
         <p>Loading...</p>
@@ -213,15 +231,15 @@ export default function App() {
     )
   }
 
-  const editingCard = editingIndex !== null ? cards[editingIndex] : null
+  const editingToy = editingIndex !== null ? toys[editingIndex] : null
 
   return (
     <main style={{ maxWidth: 640, margin: '0 auto', padding: '2rem', textAlign: 'left' }}>
-      <h1>Card Database Editor</h1>
-      <p>Add, edit, or remove cards. Click Save All Changes when you're done.</p>
+      <h1>Toy Database Editor</h1>
+      <p>Add, edit, or remove toys. Click Save All Changes when you're done.</p>
 
       <div style={{ marginTop: '1.5rem' }}>
-        {cards.map((card, index) => (
+        {toys.map((toy, index) => (
           <div
             key={index}
             style={{
@@ -235,34 +253,34 @@ export default function App() {
             }}
           >
             <div>
-              <strong>{card.character || '(unnamed card)'}</strong>
+              <strong>{toy.character || '(unnamed toy)'}</strong>
               <div style={{ fontSize: '0.85rem', opacity: 0.75 }}>
-                {card.franchise || 'No franchise'} · {card.year}
+                {toy.franchise || 'No franchise'} · {toy.year}
               </div>
             </div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <button onClick={() => setEditingIndex(index)}>Edit</button>
-              <button onClick={() => handleDeleteCard(index)}>Delete</button>
+              <button onClick={() => handleDeleteToy(index)}>Delete</button>
             </div>
           </div>
         ))}
       </div>
 
-      <button onClick={handleAddCard} style={{ marginTop: '0.5rem' }}>
-        + Add New Card
+      <button onClick={handleAddToy} style={{ marginTop: '0.5rem' }}>
+        + Add New Toy
       </button>
 
-      {editingCard && (
+      {editingToy && (
         <div style={{ marginTop: '2rem', padding: '1rem', border: '1px solid #444', borderRadius: 8 }}>
-          <h2>Editing: {editingCard.character || '(unnamed card)'}</h2>
+          <h2>Editing: {editingToy.character || '(unnamed toy)'}</h2>
 
           <label style={{ display: 'block', marginTop: '1rem' }}>
             Franchise
             <input
               type="text"
-              placeholder="e.g. Pokémon"
-              value={editingCard.franchise}
-              onChange={(e) => updateEditingCard({ franchise: e.target.value })}
+              placeholder="e.g. Transformers"
+              value={editingToy.franchise}
+              onChange={(e) => updateEditingToy({ franchise: e.target.value })}
               style={fieldStyle}
             />
           </label>
@@ -271,9 +289,9 @@ export default function App() {
             Character
             <input
               type="text"
-              placeholder="e.g. Pikachu"
-              value={editingCard.character}
-              onChange={(e) => updateEditingCard({ character: e.target.value })}
+              placeholder="e.g. Optimus Prime"
+              value={editingToy.character}
+              onChange={(e) => updateEditingToy({ character: e.target.value })}
               style={fieldStyle}
             />
           </label>
@@ -282,19 +300,56 @@ export default function App() {
             Year
             <input
               type="number"
-              value={editingCard.year}
-              onChange={(e) => updateEditingCard({ year: Number(e.target.value) })}
+              value={editingToy.year}
+              onChange={(e) => updateEditingToy({ year: Number(e.target.value) })}
               style={fieldStyle}
             />
           </label>
 
           <label style={{ display: 'block', marginTop: '1rem' }}>
-            Set / Card Number
+            Maker
             <input
               type="text"
-              placeholder="e.g. Base Set #58/102"
-              value={editingCard.setInfo}
-              onChange={(e) => updateEditingCard({ setInfo: e.target.value })}
+              placeholder="e.g. Hasbro"
+              value={editingToy.maker}
+              onChange={(e) => updateEditingToy({ maker: e.target.value })}
+              style={fieldStyle}
+            />
+          </label>
+
+          <label style={{ display: 'block', marginTop: '1rem' }}>
+            Toy line
+            <input
+              type="text"
+              placeholder="e.g. Transformers G1"
+              value={editingToy.toyLine}
+              onChange={(e) => updateEditingToy({ toyLine: e.target.value })}
+              style={fieldStyle}
+            />
+          </label>
+
+          <label style={{ display: 'block', marginTop: '1rem' }}>
+            Region
+            <select
+              value={editingToy.region}
+              onChange={(e) => updateEditingToy({ region: e.target.value as Region })}
+              style={fieldStyle}
+            >
+              {REGIONS.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label style={{ display: 'block', marginTop: '1rem' }}>
+            Toy identifier (line, market, variant — the sentence the grid shows)
+            <input
+              type="text"
+              placeholder="e.g. Hasbro Transformers G1 Optimus Prime (US)"
+              value={editingToy.toyInfo}
+              onChange={(e) => updateEditingToy({ toyInfo: e.target.value })}
               style={fieldStyle}
             />
           </label>
@@ -302,8 +357,8 @@ export default function App() {
           <label style={{ display: 'block', marginTop: '1rem' }}>
             History / Description
             <textarea
-              value={editingCard.description}
-              onChange={(e) => updateEditingCard({ description: e.target.value })}
+              value={editingToy.description}
+              onChange={(e) => updateEditingToy({ description: e.target.value })}
               rows={4}
               style={fieldStyle}
             />
@@ -311,11 +366,11 @@ export default function App() {
 
           <div style={{ marginTop: '1rem' }}>
             <strong>Why It Matters (mini factfile)</strong>
-            {editingCard.funFacts.map((fact, index) => (
+            {editingToy.funFacts.map((fact, index) => (
               <div key={index} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '0.5rem' }}>
                 <input
                   type="text"
-                  placeholder="A short, interesting fact about this card"
+                  placeholder="A short, interesting fact about this toy"
                   value={fact}
                   onChange={(e) => updateFact(index, e.target.value)}
                   style={{ ...fieldStyle, marginTop: 0, flex: 1 }}
@@ -335,38 +390,51 @@ export default function App() {
             <input
               type="text"
               placeholder="e.g. $20 – $300+"
-              value={editingCard.estimatedValue}
-              onChange={(e) => updateEditingCard({ estimatedValue: e.target.value })}
+              value={editingToy.estimatedValue}
+              onChange={(e) => updateEditingToy({ estimatedValue: e.target.value })}
               style={fieldStyle}
             />
           </label>
 
           <label style={{ display: 'block', marginTop: '1rem' }}>
-            No card was ever released? Explain why (leave blank if a card exists)
+            Open question / note (leave noteKind out by leaving this an open question; prefix
+            explained in the method page)
             <textarea
-              placeholder="e.g. Candy Crush is a mobile game and never had a physical trading card set."
-              value={editingCard.noCardReason}
-              onChange={(e) => updateEditingCard({ noCardReason: e.target.value })}
+              placeholder="e.g. Exact 1992 retail dates are unconfirmed."
+              value={editingToy.note}
+              onChange={(e) => updateEditingToy({ note: e.target.value })}
+              rows={3}
+              style={fieldStyle}
+            />
+          </label>
+
+          <label style={{ display: 'block', marginTop: '1rem' }}>
+            No toy was ever released? Explain why (leave blank if a toy exists)
+            <textarea
+              placeholder="e.g. The character only ever appeared on packaging, never as a figure."
+              value={editingToy.noToyReason}
+              onChange={(e) => updateEditingToy({ noToyReason: e.target.value })}
               rows={3}
               style={fieldStyle}
             />
           </label>
 
           <div style={{ marginTop: '1rem' }}>
-            <strong>Tabs</strong>
+            <strong>Lists</strong>
             <p style={{ fontSize: '0.85rem', opacity: 0.75, margin: '0.25rem 0 0' }}>
-              Which tabs this card shows up in. Tick at least one — a card with none is invisible on the site.
+              Which lists this toy shows up in. Tick at least one — a toy with none is invisible on
+              the site (Franchise Firsts is computed, not ticked).
             </p>
             {ALL_CATEGORIES.map((category) => (
               <label key={category} style={{ display: 'block', marginTop: '0.4rem' }}>
                 <input
                   type="checkbox"
-                  checked={editingCard.categories.includes(category)}
+                  checked={editingToy.categories.includes(category)}
                   onChange={(e) =>
-                    updateEditingCard({
+                    updateEditingToy({
                       categories: e.target.checked
-                        ? [...editingCard.categories, category]
-                        : editingCard.categories.filter((c) => c !== category),
+                        ? [...editingToy.categories, category]
+                        : editingToy.categories.filter((c) => c !== category),
                     })
                   }
                   style={{ marginRight: '0.5rem' }}
@@ -374,9 +442,9 @@ export default function App() {
                 {CATEGORY_LABELS[category]}
               </label>
             ))}
-            {editingCard.categories.length === 0 && (
+            {editingToy.categories.length === 0 && (
               <p style={{ fontSize: '0.85rem', color: '#c0392b', margin: '0.5rem 0 0' }}>
-                This card will not appear anywhere on the site.
+                This toy will not appear anywhere on the site.
               </p>
             )}
           </div>
@@ -384,13 +452,13 @@ export default function App() {
           <div style={{ marginTop: '1rem' }}>
             <strong>Sources</strong>
             <p style={{ fontSize: '0.85rem', opacity: 0.75, margin: '0.25rem 0 0' }}>
-              References backing up this entry. These appear at the bottom of the card's page.
+              References backing up this entry. These appear at the bottom of the toy's page.
             </p>
-            {editingCard.sources.map((source, index) => (
+            {editingToy.sources.map((source, index) => (
               <div key={index} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '0.5rem' }}>
                 <input
                   type="text"
-                  placeholder="Name, e.g. PSA CardFacts"
+                  placeholder="Name, e.g. TFWiki"
                   value={source.label}
                   onChange={(e) => updateSource(index, { label: e.target.value })}
                   style={{ ...fieldStyle, marginTop: 0, flex: 1 }}
@@ -413,24 +481,24 @@ export default function App() {
           </div>
 
           <label style={{ display: 'block', marginTop: '1rem' }}>
-            Card Image
+            Toy Image
             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} style={{ marginTop: '0.25rem' }} />
           </label>
-          {(editingCard.imagePreview || editingCard.image) && (
+          {editingToy.imagePreview && (
             <img
-              src={editingCard.imagePreview}
+              src={editingToy.imagePreview}
               alt="Preview"
-              style={{ marginTop: '0.75rem', maxWidth: 180, borderRadius: 8, display: editingCard.imagePreview ? 'block' : 'none' }}
+              style={{ marginTop: '0.75rem', maxWidth: 180, borderRadius: 8 }}
             />
           )}
-          {!editingCard.imagePreview && editingCard.image && (
+          {!editingToy.imagePreview && editingToy.image && (
             <p style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '0.5rem' }}>
-              Current image file: {editingCard.image} (choose a new file above to replace it)
+              Current image file: {editingToy.image} (choose a new file above to replace it)
             </p>
           )}
 
           <button onClick={() => setEditingIndex(null)} style={{ marginTop: '1rem' }}>
-            Done editing this card
+            Done editing this toy
           </button>
         </div>
       )}

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
-import { cards } from '../lib/cards'
+import { toys } from '../lib/toys'
 import {
   NEEDS_EVIDENCE,
   SUBMIT_ENDPOINT,
@@ -15,11 +15,11 @@ import { CONTRIBUTE_TITLE, usePageTitle } from '../lib/pageTitle'
 export const Route = createFileRoute('/contribute')({
   component: ContributePage,
   /* Both keys optional, and absent rather than undefined when they are not
-     given: a `card: undefined` in the inferred type makes the key required
+     given: a `toy: undefined` in the inferred type makes the key required
      at every call site, including the footer link that carries neither. */
-  validateSearch: (search: Record<string, unknown>): { card?: string; kind?: string } => {
-    const out: { card?: string; kind?: string } = {}
-    if (typeof search.card === 'string') out.card = search.card
+  validateSearch: (search: Record<string, unknown>): { toy?: string; kind?: string } => {
+    const out: { toy?: string; kind?: string } = {}
+    if (typeof search.toy === 'string') out.toy = search.toy
     if (typeof search.kind === 'string') out.kind = search.kind
     return out
   },
@@ -42,9 +42,9 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
  */
 function ContributePage() {
   usePageTitle(CONTRIBUTE_TITLE)
-  const { card: cardId, kind: kindParam } = Route.useSearch()
+  const { toy: toyId, kind: kindParam } = Route.useSearch()
 
-  const prefilled = useMemo(() => cards.find((c) => c.id === cardId), [cardId])
+  const prefilled = useMemo(() => toys.find((c) => c.id === toyId), [toyId])
 
   const [kind, setKind] = useState<SubmitKind>(() => {
     const match = SUBMIT_KINDS.find((k) => k.id === kindParam)
@@ -68,7 +68,7 @@ function ContributePage() {
        it carries the two things that decide whether it gets opened today. */
     body.set(
       '_subject',
-      `FRC ${kind}${prefilled ? ` — ${prefilled.character} (${prefilled.year})` : ''}`,
+      `Rookie Toys ${kind}${prefilled ? ` — ${prefilled.character} (${prefilled.year})` : ''}`,
     )
     body.set('page', typeof window === 'undefined' ? '' : window.location.href)
     try {
@@ -90,7 +90,7 @@ function ContributePage() {
     return (
       <div className="method-page">
         <Link to="/" className="back-link">
-          ← Back to all cards
+          ← Back to all toys
         </Link>
         <h1>Send correction/suggestion</h1>
         <p className="method-lede">Not open yet. Check back.</p>
@@ -107,21 +107,21 @@ function ContributePage() {
       <h1>Send correction/suggestion</h1>
 
       <p className="method-lede">
-        Every entry here is sourced, and plenty of them are sourced thinly. Dozens carry a note
-        saying what is still unresolved — a set with no checklist, a card number nobody has
-        photographed, a price resting on two sales. Those get closed by people who own the object,
-        not by more reading.
+        Every entry here is sourced, and plenty of them are sourced thinly. Some carry a note
+        saying what is still unresolved — a line with no checklist, a release date nobody has
+        photographed, a price resting on two sales. Those get closed by people who own the
+        object, not by more reading.
       </p>
 
       <p className="method-lede">
         One rule, the same one the database is held to: a correction without evidence is not a
-        correction. A link to a listing, a scan, a page of a magazine, or a photograph of the card
+        correction. A link to a listing, a scan, a page of a magazine, or a photograph of the toy
         in your hand — any of those will do. A claim on its own will not.
       </p>
 
       {SUBMIT_MODE === 'tally' ? (
         <TallyForm
-          card={cardId}
+          toy={toyId}
           entry={prefilled ? `${prefilled.character} — ${prefilled.franchise} (${prefilled.year})` : undefined}
           kind={kindParam}
         />
@@ -188,8 +188,8 @@ function ContributePage() {
               rows={3}
               placeholder={
                 kind === 'correction'
-                  ? 'The year is given as 1999. The set shipped in 1998.'
-                  : 'The card, the set, the year, and anything printed on it.'
+                  ? 'The year is given as 1984. The line shipped in 1983.'
+                  : 'The toy, the line, the year, and anything printed on it.'
               }
               required
             />
@@ -198,7 +198,7 @@ function ContributePage() {
           {kind === 'correction' && (
             <label className="contribute-field">
               <span>What it should say</span>
-              <textarea name="shouldSay" rows={2} placeholder="Bandai Carddass, 1998, card 4." />
+              <textarea name="shouldSay" rows={2} placeholder="Takara Diaclone, 1983, wave 1." />
             </label>
           )}
 
@@ -225,7 +225,8 @@ function ContributePage() {
             </span>
             <input type="file" name="photo" accept="image/*,.pdf" />
             <span className="field-hint">
-              A photo of the card in your hand beats every link. Front and back if you have both.
+              A photo of the toy in your hand beats every link. Complete, and with its packaging if
+              you have it.
             </span>
           </label>
 
@@ -288,11 +289,11 @@ function ContributePage() {
  * only thing that matters.
  */
 function TallyForm({
-  card,
+  toy,
   entry,
   kind,
 }: {
-  card?: string
+  toy?: string
   entry?: string
   kind?: string
 }) {
@@ -315,7 +316,7 @@ function TallyForm({
   return (
     <div className="tally-wrap">
       <iframe
-        data-tally-src={tallyEmbedUrl({ card, entry, kind, page })}
+        data-tally-src={tallyEmbedUrl({ toy, entry, kind, page })}
         loading="lazy"
         width="100%"
         /* The height Tally's script sets once the form has loaded, measured

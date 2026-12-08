@@ -7,7 +7,7 @@ export function NotReady({ what }: { what: string }) {
       <h1>{what}</h1>
       <p className="not-found-note">Not published yet.</p>
       <Link to="/" className="not-found-link">
-        Back to all cards
+        Back to all toys
       </Link>
     </div>
   )

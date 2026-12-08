@@ -1,72 +1,69 @@
 import { Link } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { cards } from '../lib/cards'
+import { toys } from '../lib/toys'
 import { retryImage } from '../lib/retryImage'
 
 /**
- * The front page's introduction, told through six of its most famous entries.
+ * The front page's introduction, told through its most surprising entries.
  *
  * The site's idea is easier to show than to state: before the film, the game
- * or the cartoon anyone remembers, there was a card, and it is usually not
- * the card they would guess. Mario is not the subject of his own first card.
- * Mickey's first card is a photograph of Walt Disney holding him up as a
- * doll. So the introduction is those cards, one at a time, in the order they
- * were printed, each with the single fact that makes it surprising.
+ * or the cartoon anyone remembers, there was a toy, and it is usually not the
+ * toy they would guess — or not the year they would guess. Transformers has a
+ * first toy a year older than Transformers itself. Optimus Prime's first toy
+ * is not Transformers' first toy, and both facts sit in the same pair of
+ * entries. So the introduction is those toys, one at a time, in the order
+ * they were printed, each with the single fact that makes it surprising.
  *
  * Every line below is taken from the entry it points at. None of it is
  * written for the hero and true only here.
  *
- * Motion is one moment, the change from one card to the next: a crossfade
- * between two cards already laid out in the same place. It rotates on its
- * own every few seconds, stops for good the moment a reader picks one,
- * pauses while a mouse or focus is inside it or the tab is hidden, and
- * never moves at all under prefers-reduced-motion.
+ * Motion is one moment, the change from one toy to the next: a crossfade
+ * between two toys already laid out in the same place. It rotates on its own
+ * every few seconds, stops for good the moment a reader picks one, pauses
+ * while a mouse or focus is inside it or the tab is hidden, and never moves
+ * at all under prefers-reduced-motion.
  */
 const SLIDES = [
   {
-    id: 'mickey-mouse-1935-gum-inc',
-    story: 'His first card is a photograph of Walt Disney, holding him up as a doll.',
-    set: 'W.D. & H.O. Wills, Cinema Stars, #24. Britain.',
+    id: 'diaclone-battle-convoy-1983',
+    // The surprise is the year: this is a Transformers toy from before
+    // Transformers, selling in Japan under a different name.
+    fact: 'Transformers has a first toy from 1983 — a year before Transformers existed.',
   },
   {
-    id: 'superman-1940-gum-inc',
-    story: 'Two years after Action Comics #1, from the Philadelphia gum company that had printed Mickey.',
-    set: 'Gum, Inc. Superman, #1.',
+    id: 'optimus-prime-hasbro-1984',
+    // The surprise is the pair: the same mold, a different character.
+    fact: 'Optimus Prime is this same Takara mold, rebranded by Hasbro with a new story.',
   },
   {
-    id: 'mcu-1966-donruss-ironman',
-    story: 'Forty-two years older than the film that made him a star, from the 1966 set that also debuted Spider-Man and Captain America.',
-    set: 'Donruss Marvel Super Heroes, #12.',
+    id: 'mickey-mouse-charlotte-clark-1930',
+    // The surprise is the gap: the cartoon is 1928, the toy 1930.
+    fact: 'Mickey Mouse was two years old before his first licensed toy existed.',
   },
   {
-    id: 'star-wars-1977-topps',
-    story: 'Card one of the first Star Wars set ever made, out weeks after the film.',
-    set: 'Topps Star Wars Series 1, #1.',
+    id: 'daizyuzin-bandai-1992',
+    // The surprise is the import: the Megazord is Japanese, and older.
+    fact: 'The Mighty Morphin Megazord first shipped in Japan, a year early, as Daizyuzin.',
   },
   {
-    id: 'mario-1989-topps-nintendo',
-    story: 'He is not the subject of his own first card. He is Jumpman, mid-leap above the ape, on a menko made to be thrown at the floor.',
-    set: 'Amada Donkey Kong menko. Japan.',
-  },
-  {
-    id: 'pikachu-corocoro-1996',
-    story: 'Never given away. Made before the magazine that advertised it, and sold in 2026 for $3.3 million.',
-    set: 'CoroCoro Comic promo, Marketing Variation. Japan.',
+    id: 'leonardo-playmates-1988',
+    // The surprise is the gap between comic and toy.
+    fact: 'The Ninja Turtles waited four years — comic 1984, first toy 1988 — and it paid off.',
   },
 ] as const
 
-/** How long each card stays before the next, when nobody has touched it. */
+/** How long each toy stays before the next, when nobody has touched it. */
 const DWELL_MS = 6500
 
 /** The longest a change waits for its picture to decode before going anyway. */
 const DECODE_CAP_MS = 600
 
 export function Hero() {
-  const slides = SLIDES.map((s) => ({ ...s, card: cards.find((c) => c.id === s.id)! })).filter(
-    (s) => s.card,
+  const slides = SLIDES.map((s) => ({ ...s, toy: toys.find((c) => c.id === s.id)! })).filter(
+    (s) => s.toy,
   )
   const [at, setAt] = useState(0)
-  /* Once a reader picks a card, the rotation is theirs to drive. Starting it
+  /* Once a reader picks a toy, the rotation is theirs to drive. Starting it
      again behind their back would take away the one they chose. */
   const [chosen, setChosen] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -76,136 +73,103 @@ export function Hero() {
   const atRef = useRef(0)
   atRef.current = at
 
-  /* Every slide is in the page at once, stacked in the same place: six
-     specimens in one grid cell and six photographs in one frame. Changing
-     card is a crossfade between two that are already laid out, so it can
-     never move anything around it, and the cell is always as tall as the
-     tallest story, so the picker never shifts. The old version swapped in a
-     new <img> on every change and animated it before its pixels had
-     arrived: the fade ran on an empty box and the card simply popped in
-     after it, which read as no animation at all. Now the change waits for
-     the incoming picture to be decoded (capped, so a slow line delays it by
-     at most a fraction of a second) and only then fades. */
+  /* Every slide is in the page at once, stacked in the same place. Changing
+     the visible one is a class swap, and the class is what fades. */
   const show = useCallback(async (i: number) => {
-    const token = ++pending.current
     const img = imgs.current[i]
-    if (img && !img.complete) img.loading = 'eager'
-    if (img) {
-      await Promise.race([
-        img.decode().catch(() => undefined),
-        new Promise((r) => window.setTimeout(r, DECODE_CAP_MS)),
-      ])
+    const { promise, resolve } = Promise.withResolvers<void>()
+    const timer = setTimeout(resolve, DECODE_CAP_MS)
+    const done = () => {
+      clearTimeout(timer)
+      resolve()
     }
-    if (token === pending.current) setAt(i)
+    if (img?.complete) {
+      done()
+    } else {
+      img?.addEventListener('load', done, { once: true })
+      img?.addEventListener('error', done, { once: true })
+    }
+    await promise
+    if (pending.current !== i) return
+    setAt(i)
   }, [])
 
   useEffect(() => {
     if (chosen || paused) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(() => {
-      if (document.hidden) return
-      void show((atRef.current + 1) % slides.length)
+    if (document.hidden) return
+    const next = (atRef.current + 1) % slides.length
+    const timer = setTimeout(() => {
+      pending.current = next
+      void show(next)
     }, DWELL_MS)
-    return () => window.clearInterval(timer)
-  }, [chosen, paused, slides.length, show])
+    return () => clearTimeout(timer)
+  }, [at, chosen, paused, slides.length, show])
 
-  const card = slides[at].card
+  useEffect(() => {
+    const onVisibility = () => setPaused(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  const toy = slides[at]?.toy
+  const slide = slides[at]
   const base = import.meta.env.BASE_URL
 
+  if (!toy || !slide) return null
+
   return (
-    <section
-      ref={root}
-      className="hero"
-      aria-labelledby="hero-title"
-      /* Hover pauses the rotation for a mouse only. A finger has no hover:
-         on a phone pointerenter fires on the first touch and pointerleave
-         never comes, so the rotation stopped for good the moment anyone
-         scrolled past it with their thumb on the hero. */
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => {
-        if (!root.current?.contains(e.relatedTarget as Node)) setPaused(false)
-      }}
-    >
-      <h1 id="hero-title" className="hero-title">
-        The first card ever printed, for every character.
-      </h1>
-
-      <Link
-        to="/cards/$cardId"
-        params={{ cardId: card.id }}
-        className="hero-card"
-        aria-label={`${card.character}'s first card, ${card.year}`}
-        tabIndex={-1}
-      >
-        {slides.map((s, i) => (
-          <img
-            key={s.id}
-            ref={(el) => {
-              imgs.current[i] = el
-            }}
-            className={i === at ? 'is-on' : undefined}
-            src={`${base}cards/${s.card.image}`}
-            onError={retryImage}
-            alt=""
-            width={800}
-            height={1120}
-            /* The first is the largest thing on the front page, so it is
-               fetched first. The rest wait their turn behind it. */
-            fetchPriority={i === 0 ? 'high' : 'low'}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-          />
-        ))}
-      </Link>
-
-      <div className="hero-stage">
-        {slides.map((s, i) => (
-          <div
-            key={s.id}
-            className={`hero-specimen${i === at ? ' is-on' : ''}`}
-            aria-hidden={i === at ? undefined : true}
-            inert={i === at ? undefined : true}
-          >
-            {/* The recurring device of the whole catalogue: a year, and a
-                hairline running from it to the edge. */}
-            <p className="hero-year" aria-hidden="true">
-              <span className="tabular">{s.card.year}</span>
-            </p>
-            <h2 className="hero-name">
-              <Link to="/cards/$cardId" params={{ cardId: s.card.id }}>
-                {s.card.character}
-              </Link>
-            </h2>
-            <p className="hero-story">{s.story}</p>
-            <p className="hero-set">{s.set}</p>
-          </div>
-        ))}
+    <section className="hero" ref={root}>
+      <div className="hero-copy">
+        <p className="hero-kicker">A rookie toy</p>
+        <h1 className="hero-title">
+          is the first licensed toy a character ever had — and it is rarely the one you would
+          guess.
+        </h1>
+        <p className="hero-fact">{slide.fact}</p>
+        <p className="hero-link-row">
+          <Link to="/" className="hero-link">
+            Browse {toys.length} rookies
+          </Link>
+          <Link to="/method" className="hero-link hero-link-quiet">
+            How a first is decided
+          </Link>
+        </p>
       </div>
-
-      <div className="hero-picker" role="group" aria-label="Six first cards">
+      <div className="hero-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
         {slides.map((s, i) => (
-          <button
+          <Link
             key={s.id}
-            type="button"
-            className={`hero-pick${i === at ? ' on' : ''}`}
-            aria-pressed={i === at}
-            aria-label={`${s.card.character}, ${s.card.year}`}
-            onClick={() => {
-              setChosen(true)
-              if (i !== at) void show(i)
-            }}
+            to="/toys/$toyId"
+            params={{ toyId: s.id }}
+            className={`hero-slide${i === at ? ' is-on' : ''}`}
+            aria-hidden={i !== at}
+            onClick={() => setChosen(true)}
           >
-            <img
-              src={`${base}cards/thumbs/${s.card.image.replace(/\.jpg$/, '.webp')}`}
-              alt=""
-              width={48}
-              height={67}
-              loading="lazy"
-              decoding="async"
-            />
-          </button>
+            <div className="hero-art-frame">
+              {s.toy.image ? (
+                <img
+                  ref={(el) => {
+                    imgs.current[i] = el
+                  }}
+                  className="hero-art"
+                  src={`${base}toys/${s.toy.image}`}
+                  onError={retryImage}
+                  alt={s.toy.character}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <div className="no-card-art hero-no-art">
+                  <span className="no-card-mark">?</span>
+                  <span className="no-card-label">{s.toy.year}</span>
+                </div>
+              )}
+            </div>
+            <div className="hero-caption">
+              <span className="hero-franchise">{s.toy.franchise}</span>
+              <span className="hero-name">{s.toy.character}</span>
+              <span className="hero-year">{s.toy.year}</span>
+            </div>
+          </Link>
         ))}
       </div>
     </section>

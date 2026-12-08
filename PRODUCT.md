@@ -1,5 +1,3 @@
-> This is FRC's product brief, kept as an example. Rewrite it for the toy site.
-
 # Product
 
 <!-- impeccable:product-schema 1 -->
@@ -10,26 +8,28 @@ web
 
 ## Users
 
-Collectors of trading cards, arriving mostly to browse and discover rather than
-to look something up. The confirmed primary job is **browse and discover** —
-finding first cards, and characters, they did not know existed. Citation and
-fact-settling happen, but they are not what brings people in.
+Collectors of vintage toys and fans of the characters, arriving mostly to
+browse and discover rather than to look something up. The primary job is
+**browse and discover** — finding first toys, and stories behind them, they
+did not know existed. Citation and fact-settling happen, but they are not
+what brings people in.
 
-The reader is assumed to know what a trading card is and roughly what "rookie
-card" means in sports. They are not assumed to know menko, Carddass, Primrose
-Confectionery, or any of the non-English issues the collection leans on.
+The reader is assumed to know what an action figure is and roughly what a
+"rookie card" means in sports; the site borrows that instinct and applies it
+to toys. They are not assumed to know Diaclone, Zyuranger, or any of the
+Japanese lines the collection leans on.
 
 ## Product Purpose
 
-A reference database of fictional characters' first trading cards: for each
-character, the earliest card that exists, with the set, the year, the card
-number, what the card shows, what it sells for, and the evidence behind the
-claim.
+A reference database of fictional characters' first licensed toys: for each
+character, the earliest toy that exists, with the line, the maker, the year,
+the market (US/JP/EU), what the toy is, what it sells for, and the evidence
+behind the claim.
 
-It exists because that first card is genuinely hard to establish. Sellers,
-graders and price guides routinely disagree, and the answer is often an obscure
-foreign food-issue set rather than the American set the hobby assumes. Success
-is a reader trusting an entry enough to repeat it, and finding something they
+It exists because that first toy is genuinely hard to establish. Sellers,
+guides and fan wikis routinely disagree, and the answer is often a Japanese
+line released years before the Western version the hobby assumes. Success is
+a reader trusting an entry enough to repeat it, and finding something they
 did not expect on the way.
 
 ## Positioning
@@ -38,9 +38,10 @@ The mechanism a neighbouring site could not truthfully copy is the **stated
 rule plus the disclosed working**:
 
 - One published test for what counts (see `/method`), applied consistently.
-- Every card number read off the card or its graded label, not taken from a
-  seller's title.
-- Prices measured on the named card only, with the number of sales shown.
+- Every entry's market (US/JP/EU) recorded, because the earliest release is
+  often Japanese and the Western release is the character's invention, not
+  the toy's.
+- Prices measured on the named toy only, with the number of sales shown.
 - Disagreements with the market written down rather than smoothed over, and
   gaps stated as gaps ("Still unresolved…") rather than filled with a guess.
 
@@ -48,78 +49,53 @@ rule plus the disclosed working**:
 
 - Read on desktop and phone. Phone matters: the gallery is browsed in idle
   moments.
-- Content is maintained by one person through a local-only admin app
-  (`apps/admin`), which writes `apps/web/src/data/cards.json`.
-- Deployed as a static build to GitHub Pages on push to `main`.
-- Pre-public-launch at time of writing.
+- Content is maintained by two people through a local-only admin app
+  (`apps/admin`), which writes `apps/web/src/data/toys.json` and
+  `toy-details.json`.
+- Deployed as a static build to Vercel on push to `main`.
+- Static site: no accounts, no server, no database, no personalisation.
 
 ## Capabilities and Constraints
 
-- A gallery of all cards, filterable by three overlapping categories
-  (Media / Card Games / Icons), searchable by character and set.
-- A page per card: image, set and year, description, fun facts, price, sources,
-  and an optional "Still unresolved" note.
-- A `/method` page stating the four tests a card must pass.
-- Outbound search links to eBay, and to Mercari for Japanese issues.
-- Static site: no accounts, no server, no database, no personalisation.
-- **Facts in `cards.json` are locked.** Names, years, sets, card numbers,
-  prices, graders, grades, cert numbers, dates and attributions are not
-  editorial material. Only wording may change.
-- Cards vary wildly in shape — graded slabs, raw cards, landscape promos, boxed
-  sets — so every image is mounted with margin rather than cropped to fill.
+- A gallery of all toys, split into two overlapping lists (Rookies:
+  first toy per character; Franchise Firsts: earliest toy per franchise,
+  derived), searchable by character, line and maker.
+- A page per toy: image, line and year, description, fun facts, price,
+  sources, and an optional "Still unresolved" note.
+- A `/method` page stating the four tests a toy must pass.
+- Outbound search links to eBay, and to Mercari for Japanese releases.
+- Cross-listed JP/US pairs: the same mold sold in two markets gets two
+  entries, one per identity, and Franchise Firsts resolves to the earlier.
 
-### Terminology
+## Terminology
 
-- **Rookie card** — the first card a character appears on, by the site's own
-  four tests, which are published on `/method`.
-- **Menko** — Japanese thick-paper game cards; mostly unnumbered, which is why
-  several entries say so instead of giving a number.
-- **Price basis** — how a figure was measured: raw, graded, mixed, sealed, set,
-  asking, or none.
+- **Rookie toy** — the first licensed toy ever made for a character, by the
+  site's own four tests, published on `/method`.
+- **Franchise first** — the earliest toy in a franchise, which may predate
+  the character it later became (Diaclone's Battle Convoy, 1983, versus
+  Hasbro's Optimus Prime, 1984).
+- **Price basis** — how a figure was measured: loose, graded (AFA and the
+  rest), sealed, boxed set, asking, or none.
 - **Still unresolved** — a disclosed gap or doubt on an entry.
 
 ## Brand Commitments
 
-Collector Crypt's identity, as recorded in `.brand-collector-crypt.md` and
-applied in the header comment of `apps/web/src/index.css`. Binding, and not to
-be reinterpreted: page black, Inter for text, a monospace used only in capitals
-for catalogue furniture, and the blue-to-red signature gradient used sparingly
-as a single hairline rule.
+Page black, a serif for display, Inter for text, a monospace used only in
+capitals for catalogue furniture, and an amber signature gradient as a
+single hairline rule. Sections are divided by 1px lines rather than shadows,
+and the gallery is ruled like a table rather than floated as cards, because
+this is a database. The identity is the site's own, not inherited: the
+starter's borrowed brand system was deliberately replaced with an amber run
+(see the header of `apps/web/src/index.css`).
 
-Voice, from the brand deck verbatim: *"bridges retro tech enthusiasts and modern
-collectors… nostalgic yet forward-thinking, with the mix of inovation and
-passion for collecting."*
-
-The site's own voice, as written: dry, factual, catalogue register. It states
-what a card is and what is known about it, and says plainly when something is
-not known. It does not sell.
-
-## Evidence on Hand
-
-- 320 indexed cards in `apps/web/src/data/cards.json`.
-- Card images in `apps/web/public/cards/`, sourced from listings and graded
-  slabs; originals kept out of the repo.
-- `MARKET-DISAGREEMENTS.md` — every case where the site's rule and the market
-  disagree, with the ruling.
-- `RELEASE-AUDIT.md`, `CONTENT-AUDIT.md` — what was checked and what is left.
-- `scripts/audit.js` — mechanical self-checks over the data.
-
-## Accessibility
-
-**WCAG 2.1 AA as an internal quality target.** Recorded as the bar to build to:
-contrast, visible focus, keyboard operability, and sensible screen-reader
-output.
-
-**Do not publish an accessibility conformance statement on the site.** The
-commitment above is an internal standard, not a public claim. There is no
-statutory obligation for a non-commercial personal site of this kind; a
-published conformance claim would create one where none exists.
-
-Revisit if the buy links ever become affiliate revenue and the site serves EU
-customers, which changes the European Accessibility Act calculation.
+Voice: dry, factual, catalogue register. It states what a toy is and what is
+known about it, and says plainly when something is not known. It does not
+sell.
 
 ## Open Product Decisions
 
-- **Whether the eBay and Mercari links are monetised.** Undecided. They are
-  currently plain searches with no affiliate tags. Not to be resolved by
-  assumption in either direction.
+- **Whether the eBay links are monetised.** Currently plain searches with no
+  affiliate tags — the starter's embedded eBay Partner Network campaign ID
+  was stripped on purpose. Not to be resolved by assumption in either
+  direction.
+- **A custom domain.** Pending.

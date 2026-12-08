@@ -5,40 +5,35 @@ import { useEffect } from 'react'
  *
  * Every page ships a prerendered <title> written by scripts/prerender.mjs,
  * and that is what a crawler, a link preview and a cold load read. But once
- * the app took over, nothing updated document.title again: moving from a card
- * to the method page left the card's name in the tab, in the window list, and
+ * the app took over, nothing updated document.title again: moving from a toy
+ * to the method page left the toy's name in the tab, in the window list, and
  * in every history and bookmark entry made from then on.
  *
  * These are the same strings prerender.mjs writes. If one changes, change
  * both — the prerendered head is the one a crawler sees.
  */
-const SITE = 'Fictional Rookie Cards'
+const SITE = 'Rookie Toys'
 
-export const HOME_TITLE = `${SITE} | The first card for every character`
-export const METHOD_TITLE = `Definition of a rookie card | ${SITE}`
+export const HOME_TITLE = `${SITE} | The first toy for every character`
+export const METHOD_TITLE = `Definition of a rookie toy | ${SITE}`
 export const CONTRIBUTE_TITLE = `Send correction/suggestion | ${SITE}`
-export const EGGS_TITLE = `What is hidden in here | ${SITE}`
 export const TERMS_TITLE = `Terms of use | ${SITE}`
 export const PRIVACY_TITLE = `Privacy policy | ${SITE}`
 export const NOT_FOUND_TITLE = `Page not found | ${SITE}`
 
-/* The four lists and their checklist views, as prerender.mjs names them.
-   Before this, every list said HOME_TITLE once the app took over, so a
-   bookmark of /pokemon was saved as the home page. */
+/* The two lists and their checklist views, as prerender.mjs names them. */
 const LIST_TITLES: Record<string, string> = {
   rookies: HOME_TITLE,
   universe: `Franchise firsts | ${SITE}`,
-  tcg: `First cards of every trading card game | ${SITE}`,
-  pokemon: `Every Pokemon card first | ${SITE}`,
 }
 
 export function listTitle(tab: string, view: string) {
   if (view !== 'checklist') return LIST_TITLES[tab] ?? HOME_TITLE
-  if (tab === 'rookies') return `Rookie cards checklist | ${SITE}`
+  if (tab === 'rookies') return `Rookie toys checklist | ${SITE}`
   return (LIST_TITLES[tab] ?? HOME_TITLE).replace(' | ', ' checklist | ')
 }
 
-export const cardTitle = (character: string, year: number | string) =>
+export const toyTitle = (character: string, year: number | string) =>
   `${character} (${year}) | ${SITE}`
 
 /** Holds the tab's title for as long as the page is on screen. */

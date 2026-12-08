@@ -1,22 +1,22 @@
 {
-  "lede": "Every entry here claims to name a character’s first trading card. That is a stronger claim than it sounds, and it is the one this collection has got wrong most often.",
+  "lede": "Every entry here claims to name a character's first toy. That is a stronger claim than it sounds, and it is the one this collection is most likely to get wrong.",
   "intro": "Fictional characters have no rookie season to anchor the term, so this collection uses four tests. An entry has to pass all four.",
   "tests": [
     {
-      "title": "It has to be a card.",
-      "body": "Something PSA or CGC would put in a holder: licensed cardboard, printed to be kept. Stickers, menko, promos, telephone cards and playing-card decks all count, and all are graded. Tattoos, transfers, pogs and tokens do not — nothing you stick to your arm or stack on a table. Nor do postcards or round discs: where one is earlier than the first card, the entry mentions it in its note. Where the line is arguable the entry says so out loud."
+      "title": "It has to be a toy.",
+      "body": "A mass-produced figure, doll, plush, playset or model kit sold at retail as that character. The line is arguable at the edges — packaging-only cameos, candy containers, fast-food promos, board-game pawns — and where one of those is earlier than the first proper toy, the entry says so in its note rather than quietly pretending it was not."
     },
     {
       "title": "It has to be officially licensed.",
-      "body": "Printed under licence from whoever owns the character. Custom cards, fantasy issues and unlicensed reprints are not firsts, however old they look."
+      "body": "Made under licence from whoever owns the character. Bootlegs and knock-offs are far more common in toys than in trading cards, and never count, however old they look."
     },
     {
-      "title": "It has to be the earliest set.",
-      "body": "An earlier set beats a lower number every time. Wolverine’s 1984 Leaf sticker comes before his 1986 Comic Images one. When a promo comes out on the same day as a set or deck, the set or deck card counts and the promo is mentioned in the note."
+      "title": "It has to be the earliest release.",
+      "body": "An earlier market beats a later one. Takara's Diaclone Battle Convoy (Japan, 1983) is the franchise first even though the Optimus Prime character was created for Hasbro's 1984 line — so both entries exist and cross-link. A character's rookie and a franchise's first are different questions, and the collection answers both."
     },
     {
-      "title": "Within that set, the lowest-numbered card that shows the character in the artwork.",
-      "body": "Shows, not names. A character on the card is on the card whether or not the caption mentions them, and the scene card collectors chase usually sits far above the one that comes first. Genie is #6 of the 1993 SkyBox Aladdin set, not the #43 scene card this collection named for months."
+      "title": "Within that line, the earliest release that depicts the character.",
+      "body": "Depicts, not names: a character in the artwork counts whether or not the packaging copy mentions them. Wave 1 basic figures come before later deluxes, and packaging or market variants (Japan's version of a Western figure, and the reverse) are recorded on the entry rather than split into a different character."
     }
   ]
 }

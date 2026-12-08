@@ -1,27 +1,27 @@
-import { sortedGradedPrices, type Card, type GradedPrice } from '../lib/cards'
+import { sortedGradedPrices, type Toy, type GradedPrice } from '../lib/toys'
 
 /**
- * What the card sells for, one row per grade.
+ * What the toy sells for, one row per grade.
  *
- * The list shows one figure, the median ungraded sale. Opening the card is
- * where the spread behind it belongs, and where a reader can see how much a
- * grade is worth: ungraded first, as the price the list quoted, then each
- * grade from the top. Every row says how many sales it rests on, because a
- * rung on one sale deserves less weight than a rung on twelve.
+ * The list shows one figure, the median loose sale. Opening the toy is where
+ * the spread behind it belongs, and where a reader can see how much a grade
+ * is worth: loose first, as the price the list quoted, then each grade from
+ * the top. Every row says how many sales it rests on, because a rung on one
+ * sale deserves less weight than a rung on twelve.
  */
 export function PriceLadder({
-  card,
+  toy,
   graded,
 }: {
-  card: Card
+  toy: Toy
   graded: GradedPrice[] | undefined
 }) {
-  const hasRaw = card.priceBasis !== 'graded' && card.priceBasis !== 'sealed' && card.rawPriceUsd && card.rawPriceUsd !== '—'
+  const hasRaw = toy.priceBasis !== 'graded' && toy.priceBasis !== 'sealed' && toy.rawPriceUsd && toy.rawPriceUsd !== '—'
   const rows = sortedGradedPrices(graded ?? [])
   if (!hasRaw && rows.length === 0) return null
   const rawLabel =
-    card.priceBasis === 'asking' ? 'Asking' : card.priceBasis === 'set' ? 'Complete set' : 'Ungraded'
-  const spread = card.rawMedian && card.rawPriceUsd !== card.rawMedian ? card.rawPriceUsd : null
+    toy.priceBasis === 'asking' ? 'Asking' : toy.priceBasis === 'set' ? 'Boxed set' : 'Loose'
+  const spread = toy.rawMedian && toy.rawPriceUsd !== toy.rawMedian ? toy.rawPriceUsd : null
   return (
     <div className="price-ladder">
       <dl>
@@ -29,9 +29,9 @@ export function PriceLadder({
           <div className="pl-row pl-raw">
             <dt>{rawLabel}</dt>
             <dd>
-              <span className="pl-price">{card.rawMedian ?? card.rawPriceUsd}</span>
-              {card.rawSales !== undefined && (
-                <span className="pl-n">{card.rawSales === 1 ? '1 sale' : `${card.rawSales} sales`}</span>
+              <span className="pl-price">{toy.rawMedian ?? toy.rawPriceUsd}</span>
+              {toy.rawSales !== undefined && (
+                <span className="pl-n">{toy.rawSales === 1 ? '1 sale' : `${toy.rawSales} sales`}</span>
               )}
             </dd>
           </div>
@@ -50,7 +50,7 @@ export function PriceLadder({
       </dl>
       {hasRaw && spread && (
         <p className="pl-spread">
-          {card.rawMedianFromRange
+          {toy.rawMedianFromRange
             ? `Midpoint of ${rawLabel.toLowerCase()} sales from ${spread.replace(' – ', ' to ')}.`
             : `Most ${rawLabel.toLowerCase()} copies sold between ${spread.replace(' – ', ' and ')}. The figure above is the median, in whatever condition they sold.`}
         </p>

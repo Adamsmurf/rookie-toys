@@ -1,68 +1,50 @@
 # Start here
 
-This is a starter copy of the Fictional Rookie Cards website (fictionalrookiecards.com),
-given to you so you can build the same kind of site for toys. All of FRC's data, photos and
-research notes have been taken out. What's left is the website, the local editor, the
-image tools and the design system.
+This is the Fictional Rookie Cards starter, adapted into **Rookie Toys** — a
+rookie-toy archive built by two people as a hobby. The FRC data, photos and
+research notes were removed; the site, editor, image tools and design system
+were kept, and the domain layer was re-pointed at toys.
 
-## What's in it
+## What changed in the adaptation
 
-- `apps/web`: the public website (React, Vite, TanStack Router). It builds to static
-  files, so any static host works. FRC uses Cloudflare Pages.
-- `apps/admin`: a local-only editor for the data.
-- `apps/web/src/data/cards.json`: one entry per item. **The 9 entries in it are FRC card
-  examples, there to show the format.** Replace them with toys.
-- `apps/web/src/data/card-details.json`: the longer text for each entry (description,
-  fun facts, sources), keyed by the same id.
-- `apps/web/src/data/method-rules.json`: the "how we decide what counts" page. It's FRC's
-  rules for cards; rewrite it for toys.
-- `scripts/images/`: tools that crop and resize photos into the site's tiles (macOS).
-- `scripts/audit.js`: a checker that catches broken data.
-- `DESIGN.md`: the visual design system.
-- `PRODUCT.md`: FRC's product brief. Rewrite it for the toy site.
+- `lib/cards.ts` → `lib/toys.ts`: the Card type became Toy. Card-specific
+  machinery (PSA population, cert lookups, the Pokémon list, slabs) is gone;
+  toys gained `maker`, `toyLine` and `region` (US/JP/EU) as real fields,
+  which drive the Mercari-Japan link and the fuzzy search.
+- `cards.json` → `toys.json` (9 seed entries), `card-details.json` →
+  `toy-details.json`, `method-rules.json` rewritten with the four toy tests.
+- Route `/cards/$cardId` → `/toys/$toyId`; old `/toy/<id>` URLs from the
+  previous Next.js site redirect to the new ones (`_redirects` + vercel.json).
+- Tabs are Rookies and Franchise Firsts. Franchise Firsts is derived: the
+  earliest toy per universe, where Diaclone and Transformers are one universe
+  by mold — so the 1983 Takara entry wins the shelf and the 1984 Hasbro entry
+  is the character's rookie. That split is the site's editorial spine; see
+  `/method`.
+- Easter eggs and the Pokémon dead list were removed, not adapted.
+- Branding: new mark (a toy brick with RT punched out), amber signature ramp
+  replacing the borrowed blue-to-red one. `DESIGN.md`'s structural rules
+  (page black, 1px sections, the peek panel) are kept.
+- The admin editor now splits saves correctly between toys.json and
+  toy-details.json — the starter's version wrote prose into a file the site
+  never read. Image uploads land in `apps/web/public/toys/`.
+- eBay links are plain searches: no affiliate tags. If monetisation is ever
+  decided, it is a deliberate decision (see PRODUCT.md), not a default.
+- Hosting is Vercel (vercel.json carries the build command and output dir);
+  the starter's Cloudflare Pages instructions still work unchanged.
 
-## Run it
+## Working on it
 
-You need Node.js 20 or later.
+- `npm run dev:web` / `npm run dev:admin` — see README.md.
+- The `.claude/` and `.agents/` folders hold the design skills the original
+  build used; they read as plain documentation if you are not in Claude Code.
+- `scripts/images/` is macOS Swift tooling (autocrop, contact sheets, OG
+  cards) — the image pipeline belongs to whoever is on a Mac.
 
-```bash
-npm install
-npm run dev:web
-```
+## Before you publish
 
-Open the address it prints. `npm run build:web` makes the finished site in `apps/web/dist`.
-
-## Things to change before you publish
-
-1. **Name and branding.** The site still says "Fictional Rookie Cards" and "FRC". Search
-   the code for both (`apps/web/index.html`, `src/components/Logo.tsx`, `Hero.tsx`,
-   `src/lib/pageTitle.ts`, `scripts/prerender.mjs`, the logo SVGs in `apps/web/public`).
-2. **Your domain.** Set `SITE` at the top of `apps/web/scripts/prerender.mjs`.
-3. **The correction form.** It's off. To turn it on, make a free form at tally.so and put
-   its ID in `TALLY_FORM_ID` in `apps/web/src/lib/submit.ts`.
-4. **Legal pages.** `LEGAL-privacy.md` and `LEGAL-terms.md` are drafts with [PLACEHOLDERS].
-   Fill them in, and have them checked, before you publish.
-5. **The data fields.** Entries are shaped for cards (`setInfo`, PSA population, grading,
-   a "rookie card"). For toys you'll want fields like maker, toy line, wave and scale. The
-   type is `Card` in `apps/web/src/lib/cards.ts`.
-6. **The lists.** The tabs are Rookies, Franchise Firsts and Trading Card Games
-   (`TAB_IDS` in `lib/cards.ts`). FRC's Pokémon list is still in the code but switched
-   off; delete it or reuse it for a toy line.
-7. **Easter eggs and hero slides.** `src/lib/eggs.ts` and `src/components/Hero.tsx` point at
-   FRC example entries by id. Swap in your own or remove them.
-8. **The guide in `apps/web/src/routes/method.tsx` and the home page copy** talk about
-   cards throughout.
-
-## Putting it online (Cloudflare Pages, free)
-
-1. Make a new GitHub repository and push this folder to it.
-2. In Cloudflare, go to Workers & Pages, then Create, then Pages, and connect the repository.
-3. Build command `npm run build:web`, output folder `apps/web/dist`.
-4. Every push to `main` then rebuilds and publishes the site. Add your domain under the
-   project's Custom domains.
-
-## Working with Claude
-
-The site was built with Claude Code, and the `.claude/` folder holds design skills it
-uses. Opening this folder in Claude Code and asking it to "adapt this site for toys,
-starting with START-HERE.md" is a good first step.
+1. Photographs for the nine entries (the admin editor's upload, or drop
+   files into `apps/web/public/toys/` and set each `image`).
+2. Legal pages still carry `[PLACEHOLDER]`s — they render only when filled.
+3. A correction form (tally.so) if you want one: put its ID in
+   `apps/web/src/lib/submit.ts`.
+4. `SITE` in `apps/web/scripts/prerender.mjs` when a domain is bought.

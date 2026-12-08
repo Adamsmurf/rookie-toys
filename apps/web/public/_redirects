@@ -3,3 +3,7 @@
 /universe/checklist/  /franchise/checklist/   301
 /universe             /franchise/             301
 /universe/            /franchise/             301
+
+# The old Next.js app's entry URLs, and the starter's card URLs.
+/toy/:id              /toys/:id               301
+/cards/:id            /toys/:id               301

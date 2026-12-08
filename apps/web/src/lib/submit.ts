@@ -64,12 +64,12 @@ export const SUBMIT_KINDS = [
   {
     id: 'correction',
     label: 'Something is wrong',
-    blurb: 'A date, a card number, a price, a photograph, a claim about which came first.',
+    blurb: 'A date, a release, a price, a photograph, a claim about which came first.',
   },
   {
     id: 'missing',
-    label: 'A card is missing',
-    blurb: 'An entry here names the wrong card, or names no card when one exists.',
+    label: 'A toy is missing',
+    blurb: 'An entry here names the wrong toy, or names no toy when one exists.',
   },
   {
     id: 'request',
@@ -78,8 +78,8 @@ export const SUBMIT_KINDS = [
   },
   {
     id: 'photo',
-    label: 'I have the card',
-    blurb: 'You own a copy and can photograph it, or you know where a scan lives.',
+    label: 'I have the toy',
+    blurb: 'You own a copy and can photograph it, or you know where a picture lives.',
   },
 ] as const
 

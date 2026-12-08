@@ -1,7 +1,7 @@
 import { createRootRoute, Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { LogoMark } from '../components/Logo'
-import { cards, EBAY_DISCLOSURE } from '../lib/cards'
+import { toys } from '../lib/toys'
 import { SUBMISSIONS_OPEN } from '../lib/submit'
 import { LEGAL_READY } from '../lib/legal'
 import { NOT_FOUND_TITLE, usePageTitle } from '../lib/pageTitle'
@@ -23,11 +23,11 @@ function NotFound() {
       <p className="not-found-code">404</p>
       <h1>That card isn’t here</h1>
       <p className="not-found-note">
-        The link may be mistyped, or it points at an entry that now names a different card.
+        The link may be mistyped, or it points at an entry that now names a different toy.
         Everything in the collection is reachable from the gallery.
       </p>
       <Link to="/" className="not-found-link">
-        Browse all {cards.length} cards
+        Browse all {toys.length} toys
       </Link>
     </div>
   )
@@ -41,10 +41,10 @@ function RootLayout() {
   const onMethod = useRouterState({
     select: (state) => state.location.pathname.replace(/\/$/, '').endsWith('/method'),
   })
-  /* On a card page the bar's correction link carries the card, so the form
+  /* On a toy page the bar's correction link carries the toy, so the form
      opens already knowing which entry is being questioned. */
-  const cardId = useRouterState({
-    select: (state) => state.location.pathname.match(/\/cards\/([^/]+)/)?.[1],
+  const toyId = useRouterState({
+    select: (state) => state.location.pathname.match(/\/toys\/([^/]+)/)?.[1],
   })
 
   /* The header, and the one continuous movement it makes.
@@ -166,20 +166,20 @@ function RootLayout() {
               above. */}
           <Link to="/" className="mast-logo" ref={logoRef}>
             <LogoMark className="mast-mark" />
-            <span className="mast-wordmark">Fictional Rookie Cards</span>
+            <span className="mast-wordmark">Rookie Toys</span>
           </Link>
           <p className="mast-desc" ref={descRef}>
-            An FRC is the first licensed trading card ever printed for a fictional character.
+            A rookie toy is the first licensed toy ever made for a fictional character.
           </p>
           {/* The bar: the strip of the header that stays on screen. */}
           <div className="mast-bar">
             <Link to="/method" className="rule-link" activeProps={{ 'aria-current': 'page' }}>
-              Definition of a rookie card →
+              Definition of a rookie toy →
             </Link>
             {SUBMISSIONS_OPEN && (
               <Link
                 to="/contribute"
-                search={cardId ? { card: cardId, kind: 'correction' } : {}}
+                search={toyId ? { toy: toyId, kind: 'correction' } : {}}
                 className="fix-link"
                 activeProps={{ 'aria-current': 'page' }}
               >
@@ -197,14 +197,14 @@ function RootLayout() {
       </main>
       <BackToTop />
       <footer className="site-foot">
-        <span>Fictional Rookie Cards {new Date().getFullYear()}</span>
+        <span>Rookie Toys {new Date().getFullYear()}</span>
         {onMethod ? (
           <Link to="/" className="foot-link">
-            Back to all cards
+            Back to all toys
           </Link>
         ) : (
           <Link to="/method" className="foot-link">
-            Definition of a rookie card
+            Definition of a rookie toy
           </Link>
         )}
         {LEGAL_READY && (
@@ -217,10 +217,6 @@ function RootLayout() {
             </Link>
           </>
         )}
-        {/* The only link to it anywhere. */}
-        <Link to="/eggs" className="foot-link">
-          Hidden things
-        </Link>
         {SUBMISSIONS_OPEN && (
           <Link to="/contribute" className="foot-link">
             Send correction/suggestion
@@ -228,10 +224,7 @@ function RootLayout() {
         )}
         {/* The one collection total. The toolbar used to print a second,
             different number under the same word. */}
-        <span>{cards.length} cards in all</span>
-        {/* Affiliate disclosure (eBay Partner Network terms, FTC guidance).
-            Also printed under every eBay button. */}
-        <span>{EBAY_DISCLOSURE}</span>
+        <span>{toys.length} toys in all</span>
       </footer>
     </>
   )

@@ -1,6 +1,6 @@
 ---
-name: Fictional Rookie Cards
-description: A ruled catalogue of first trading cards, built on Collector Crypt's identity.
+name: Rookie Toys
+description: A ruled catalogue of first licensed toys, with an amber signature ramp replacing the borrowed blue-to-red one.
 colors:
   page-black: "#101010"
   surface: "#16161a"
@@ -48,6 +48,14 @@ components:
 ---
 
 # Design
+
+> Ported from the Fictional Rookie Cards starter. The structural decisions
+> below are inherited and kept — they are good. The brand identity on top of
+> them is this site's own: the toy-brick mark, and an amber signature ramp
+> replacing the borrowed blue-to-red one. Where a section says "card", read
+> "toy"; the layout rules apply unchanged.
+
+
 
 ## Overview
 

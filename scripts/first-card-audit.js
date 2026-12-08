@@ -13,8 +13,8 @@
 //
 // Run: node scripts/first-card-audit.js
 const fs = require('fs')
-const details = require(__dirname + '/../apps/web/src/data/card-details.json')
-const cards = require(__dirname + '/../apps/web/src/data/cards.json')
+const details = require(__dirname + '/../apps/web/src/data/toy-details.json')
+const cards = require(__dirname + '/../apps/web/src/data/toys.json')
   .map((c) => ({ ...c, ...details[c.id] }))
 const src = fs.readFileSync(__dirname + '/../apps/web/src/lib/universes.ts', 'utf8')
 const map = {}
@@ -43,19 +43,19 @@ const setKey = (s) => s.split(/[#—\-–(]/)[0].trim().toLowerCase()
 // the computed universe first, same rule as lib/cards.ts
 const best = new Map()
 for (const c of cards) {
-  if (c.setInfo.match(/^(No trading card release|No card identified)/)) continue
+  if (c.toyInfo.match(/^(No toy release|No toy identified)/)) continue
   const u = U(c.franchise)
   const h = best.get(u)
   if (!h) { best.set(u, c); continue }
   if (c.year !== h.year) { if (c.year < h.year) best.set(u, c); continue }
-  if ((num(c.setInfo) ?? Infinity) < (num(h.setInfo) ?? Infinity)) best.set(u, c)
+  if ((num(c.toyInfo) ?? Infinity) < (num(h.toyInfo) ?? Infinity)) best.set(u, c)
 }
 
 const rows = []
 for (const [u, c] of best) {
-  const n = num(c.setInfo)
-  if (n === null) { rows.push([u, c.id, c.year, 'no number', c.setInfo.slice(0, 60)]); continue }
-  if (n > 1) rows.push([u, c.id, c.year, '#' + n, c.setInfo.slice(0, 60)])
+  const n = num(c.toyInfo)
+  if (n === null) { rows.push([u, c.id, c.year, 'no number', c.toyInfo.slice(0, 60)]); continue }
+  if (n > 1) rows.push([u, c.id, c.year, '#' + n, c.toyInfo.slice(0, 60)])
 }
 rows.sort((a, b) => a[0].localeCompare(b[0]))
 
@@ -72,17 +72,17 @@ console.log()
 console.log('=== A LOWER CARD OF THE SAME SET IS ALREADY IN THE DATA ===')
 let fixable = 0
 for (const [u, c] of best) {
-  const n = num(c.setInfo) ?? Infinity
+  const n = num(c.toyInfo) ?? Infinity
   if (n <= 1) continue
-  const k = setKey(c.setInfo)
+  const k = setKey(c.toyInfo)
   const lower = cards.filter(
-    (x) => !x.setInfo.match(/^(No trading card release|No card identified)/) && U(x.franchise) === u && x.year === c.year &&
-      setKey(x.setInfo) === k && (num(x.setInfo) ?? Infinity) < n,
+    (x) => !x.toyInfo.match(/^(No toy release|No toy identified)/) && U(x.franchise) === u && x.year === c.year &&
+      setKey(x.toyInfo) === k && (num(x.toyInfo) ?? Infinity) < n,
   )
   if (lower.length) {
     fixable++
     console.log('  ' + u + ': showing ' + c.character + ' #' + n +
-      ' but ' + lower.map((x) => x.character + ' #' + num(x.setInfo)).join(', ') + ' is lower')
+      ' but ' + lower.map((x) => x.character + ' #' + num(x.toyInfo)).join(', ') + ' is lower')
   }
 }
 console.log(fixable === 0 ? '  none — the rule already picks the lowest we hold' : '')
@@ -91,7 +91,7 @@ console.log(fixable === 0 ? '  none — the rule already picks the lowest we hol
 console.log()
 console.log('=== TRADING CARD GAMES NOT ON #1 OR #0 ===')
 for (const c of cards.filter((x) => x.categories.includes('tcg'))) {
-  const n = num(c.setInfo)
+  const n = num(c.toyInfo)
   const label = n === null ? 'no number' : '#' + n
   if (n === null || n > 1) console.log('  ' + label.padEnd(10), c.franchise.padEnd(26), c.character)
 }

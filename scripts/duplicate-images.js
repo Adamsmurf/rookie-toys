@@ -8,8 +8,8 @@
 // Run: node scripts/duplicate-images.js
 const fs = require('fs')
 const crypto = require('crypto')
-const path = __dirname + '/../apps/web/public/cards/'
-const cards = require(__dirname + '/../apps/web/src/data/cards.json')
+const path = __dirname + '/../apps/web/public/toys/'
+const cards = require(__dirname + '/../apps/web/src/data/toys.json')
 
 const byHash = new Map()
 for (const f of fs.readdirSync(path).filter((f) => f.endsWith('.jpg'))) {
@@ -31,7 +31,7 @@ const printedNumber = (t) => {
   return m ? m[1] : '?'
 }
 const cardKey = (c) =>
-  c.year + '|' + c.setInfo.split(/[#\u2014\u2013(]/)[0].trim().toLowerCase().slice(0, 28) + '|' + printedNumber(c.setInfo)
+  c.year + '|' + c.toyInfo.split(/[#\u2014\u2013(]/)[0].trim().toLowerCase().slice(0, 28) + '|' + printedNumber(c.toyInfo)
 
 const setOf = new Map()
 for (const c of cards) if (c.image) {

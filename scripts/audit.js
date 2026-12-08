@@ -3,10 +3,10 @@
 // claim is TRUE — that is the separate, per-card content pass.
 const fs = require('fs')
 const ROOT = require('path').join(__dirname, '..', 'apps', 'web')
-const details = JSON.parse(fs.readFileSync(ROOT + '/src/data/card-details.json', 'utf8'))
-const cards = JSON.parse(fs.readFileSync(ROOT + '/src/data/cards.json', 'utf8'))
+const details = JSON.parse(fs.readFileSync(ROOT + '/src/data/toy-details.json', 'utf8'))
+const cards = JSON.parse(fs.readFileSync(ROOT + '/src/data/toys.json', 'utf8'))
   .map((c) => ({ ...c, ...details[c.id] }))
-const onDisk = new Set(fs.readdirSync(ROOT + '/public/cards'))
+const onDisk = new Set(fs.readdirSync(ROOT + '/public/toys'))
 
 const F = {}
 const add = (k, l) => { (F[k] = F[k] || []).push(l) }
@@ -31,12 +31,12 @@ const universeFirstIds = (() => {
     // Only entries where no card was ever printed are ineligible. An entry
     // that names a set but has no photograph yet is still that universe's
     // first card. See cardExists() in apps/web/src/lib/cards.ts.
-    if (c.setInfo.match(/^(No trading card release|No card identified)/)) continue
+    if (c.toyInfo.match(/^(No toy release|No toy identified)/)) continue
     const u = universeOf(c.franchise)
     const held = best.get(u)
     if (!held) { best.set(u, c); continue }
     if (c.year !== held.year) { if (c.year < held.year) best.set(u, c); continue }
-    if (num(c.setInfo) < num(held.setInfo)) best.set(u, c)
+    if (num(c.toyInfo) < num(held.toyInfo)) best.set(u, c)
   }
   return new Set([...best.values()].map((c) => c.id))
 })()
@@ -48,9 +48,9 @@ for (const c of cards) {
   const id = c.id
 
   // ---- schema ----
-  const req = ['id', 'franchise', 'character', 'year', 'setInfo', 'description', 'funFacts',
+  const req = ['id', 'franchise', 'character', 'year', 'toyInfo', 'description', 'funFacts',
     'estimatedValue', 'rawPriceUsd', 'priceBasis', 'gradedPrices', 'exampleCert', 'image',
-    'noCardReason', 'mediaRank', 'revenueBillions', 'categories', 'sources']
+    'noToyReason', 'mediaRank', 'revenueBillions', 'categories', 'sources']
   req.forEach((k) => { if (!(k in c)) add('A. missing field', `${id} — no "${k}"`) })
   if (ids.has(id)) add('A. duplicate id', id)
   ids.add(id)
@@ -66,10 +66,10 @@ for (const c of cards) {
   if (c.image) {
     if (!onDisk.has(c.image)) add('B. image file missing', `${id} -> ${c.image}`)
     ;(imgs[c.image] = imgs[c.image] || []).push(id)
-  } else if (!c.noCardReason) {
+  } else if (!c.noToyReason) {
     add('B. no image and no reason', id)
   }
-  if (c.image && c.noCardReason) add('B. has image but also noCardReason', id)
+  if (c.image && c.noToyReason) add('B. has image but also noToyReason', id)
 
   // ---- text ----
   if (!c.description || c.description.length < 80) add('C. thin description', `${id} — ${(c.description || '').length} chars`)
@@ -80,21 +80,19 @@ for (const c of cards) {
   // Mojibake only. A lone £ or € is correct on a foreign-market card; the
   // damage signature is the mis-decoded byte pair, or the replacement glyph.
   if (/Â[ -¿]|â€|�/.test(JSON.stringify(c))) add('C. encoding damage', id)
-  // An entry that says the franchise never got a card, and then says in its
-  // own prose that it did. Three of them shipped like this: Dungeon Fighter
-  // Online (a licensed Korean TCG from 2007), Candy Crush (a Top Trumps deck)
-  // and GTA (Panini, plus earlier playing cards and stickers). The tile reads
-  // "NO CARD EVER RELEASED" to every visitor while the entry's own text calls
-  // that claim wrong. It is the most damaging shape of error this collection
-  // can make, so it gets a rule of its own rather than a note somewhere.
-  if (c.setInfo.startsWith('No trading card release')) {
-    const prose = `${c.description} ${c.estimatedValue} ${c.note || ''} ${c.noCardReason || ''}`
-      // "No trading cards exist" is the entry agreeing with itself. Strip the
+  // An entry that says the franchise never got a toy, and then says in its
+  // own prose that it did. The tile reads "NO TOY EVER RELEASED" to every
+  // visitor while the entry's own text may call that claim wrong. It is the
+  // most damaging shape of error this collection can make, so it gets a rule
+  // of its own rather than a note somewhere.
+  if (c.toyInfo.startsWith('No toy release')) {
+    const prose = `${c.description} ${c.estimatedValue} ${c.note || ''} ${c.noToyReason || ''}`
+      // "No toys exist" is the entry agreeing with itself. Strip the
       // negated form first or every honest entry trips the rule.
-      .replace(/\bno (trading )?cards? (ever )?exists?\b/gi, '')
+      .replace(/\bno toys? (ever )?exists?\b/gi, '')
     const claims =
-      /\b(does exist|do exist|deck exists|cards exist|is wrong|was wrong|needs rebuilding|premise is wrong|did licence|did license)\b/i
-    if (claims.test(prose)) add('C. claims no card, but its own text says one exists', id)
+      /\b(does exist|do exist|toys exist|is wrong|was wrong|needs rebuilding|premise is wrong|did licence|did license)\b/i
+    if (claims.test(prose)) add('C. claims no toy, but its own text says one exists', id)
   }
 
   if (!c.sources || !c.sources.length) add('C. no sources', id)
@@ -166,14 +164,14 @@ for (const c of cards) {
     .match(/\bPictured is #\s?(\d+)|\bphotograph (?:still )?shows #\s?(\d+)/i)
   if (picturedAs) {
     const claimed = picturedAs[1] || picturedAs[2]
-    const indexed = (c.setInfo.split(/shown:/i)[0].match(/#\s?(\d+)/) || [])[1]
-    const admitted = /shown:/i.test(c.setInfo)
+    const indexed = (c.toyInfo.split(/shown:/i)[0].match(/#\s?(\d+)/) || [])[1]
+    const admitted = /shown:/i.test(c.toyInfo)
     if (!admitted || (indexed && claimed === indexed)) {
       add('C. prose describes a photograph that is no longer there', `${id} — prose says #${claimed}, set line does not`)
     }
   }
 
-  const [head, shownTail = ''] = c.setInfo.split(/shown:/i)
+  const [head, shownTail = ''] = c.toyInfo.split(/shown:/i)
   const headNums = [...head.matchAll(/#\s?(\d+)/g)].map((m) => m[1])
   const shownNums = [...shownTail.matchAll(/#\s?(\d+)/g)].map((m) => m[1])
   if (headNums.length && shownNums.length && !shownNums.some((n) => headNums.includes(n))) {
@@ -200,8 +198,8 @@ for (const c of cards) {
     /(card|sticker|promo) number (unestablished|could not)|number unestablished/i,
     /prints no collector numbers|carries no number|catalogued by name|identified by name|suits and ranks|was not established/i,
   ]
-  if (c.image && !NAMES_A_CARD.some((re) => re.test(c.setInfo))) {
-    add('F. entry does not say which card it is', `${id} — ${c.setInfo.slice(0, 74)}`)
+  if (c.image && !NAMES_A_CARD.some((re) => re.test(c.toyInfo))) {
+    add('F. entry does not say which card it is', `${id} — ${c.toyInfo.slice(0, 74)}`)
   }
 
   // ---- a price fragment stranded in front of the measured one ----
@@ -229,14 +227,14 @@ for (const c of cards) {
     const ch = c.character.toLowerCase().replace(/\s*\(.*\)\s*/g, '').trim()
     const fr = c.franchise.toLowerCase()
     const titleCharacter = ch.length > 2 && (fr.includes(ch) || ch.includes(fr))
-    const first = (c.setInfo.split(/shown:/i)[0].match(/#\s?([A-Za-z]{0,3})(\d+)/) || [])[2]
+    const first = (c.toyInfo.split(/shown:/i)[0].match(/#\s?([A-Za-z]{0,3})(\d+)/) || [])[2]
     if (titleCharacter && first && Number(first) !== 1 && !c.note) {
       add('G. set’s own character is not on card #1', `${id} — indexes #${first} of a set named for them`)
     }
   }
 
   // ---- cross-field ----
-  // A second year in setInfo is usually legitimate context — a copyright line,
+  // A second year in toyInfo is usually legitimate context — a copyright line,
   // a reprint, a dating dispute, an earlier related card — so only flag years
   // that carry none of those markers. (It also used to match card stats: a
   // Beyblade's "defence 2000" is not a year.)
@@ -245,12 +243,12 @@ for (const c of cards) {
   // different card from a different year. That is disclosure, not disagreement.
   // Check both sides of the year: "the 1982 set shows him earlier" puts the
   // qualifying word after the date, not before it.
-  const yearHead = String(c.setInfo).split(/shown:/i)[0]
+  const yearHead = String(c.toyInfo).split(/shown:/i)[0]
   const yrs = [...yearHead.matchAll(/(.{0,40})\b((?:18|19|20)\d\d)\b(.{0,40})/g)]
     .filter((m) => !CONTEXT.test(m[1]) && !CONTEXT.test(m[3]))
     .map((m) => +m[2])
   if (yrs.length && !yrs.includes(c.year)) {
-    add('G. year disagrees with setInfo', `${id} — year ${c.year}, setInfo says ${[...new Set(yrs)].join('/')}`)
+    add('G. year disagrees with toyInfo', `${id} — year ${c.year}, toyInfo says ${[...new Set(yrs)].join('/')}`)
   }
   const isMedia = c.categories.includes('media')
   if (isMedia && c.mediaRank === null) add('G. media tab entry with no rank', id)
@@ -263,7 +261,7 @@ for (const c of cards) {
 const sameCard = (ids) => {
   const keys = ids.map((id) => {
     const c = cards.find((x) => x.id === id)
-    const head = c.setInfo.split(/shown:/i)[0]
+    const head = c.toyInfo.split(/shown:/i)[0]
     const number = (head.match(/#\s?([A-Za-z0-9\-\/]+)/) || [])[1]
     if (number) return number
     // Plenty of cards carry no number at all — menko, Carddass promos, the
@@ -325,7 +323,7 @@ Object.entries(seen).forEach(([k, v]) => {
   const inspect = require('path').join(__dirname, 'images', 'inspect')
   if (fs.existsSync(inspect)) {
     const primaries = cards.filter((c) => c.image && onDisk.has(c.image))
-    const out = execFileSync(inspect, primaries.map((c) => ROOT + '/public/cards/' + c.image), {
+    const out = execFileSync(inspect, primaries.map((c) => ROOT + '/public/toys/' + c.image), {
       encoding: 'utf8', maxBuffer: 1 << 24,
     })
     for (const line of out.split('\n')) {

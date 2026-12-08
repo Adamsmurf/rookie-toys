@@ -1,33 +1,20 @@
 /**
- * The FRC eye, rebuilt as vector so it stays crisp at any size and inherits
- * the surrounding text colour — the iris is punched out of the eye with an
- * even-odd fill rather than painted, so whatever is behind the logo shows
- * through it and the mark works on paper and on dark alike.
+ * The Rookie Toys mark: a toy block with the site's monogram punched out of
+ * it, rebuilt as vector so it stays crisp at any size and inherits the
+ * surrounding text colour. The block reads as a building brick — the one
+ * object that says "toy" without a licence — and the even-odd fill keeps it
+ * working on paper and on dark alike.
  *
- * Two wordings exist: the original reads ROOKIE CARD, the site's own name is
- * plural. `plural` picks between them.
+ * Two wordings exist: the full lockup curves ROOKIE TOYS around the block,
+ * and the compact mark is the block alone.
  */
-
-const EYE =
-  // The lens: two mirrored curves meeting in points at either side. Wide and
-  // shallow — the original mark is a letterbox, not a circle.
-  'M38 74 Q100 16 162 74 Q100 132 38 74 Z ' +
-  // The iris, as a counter-shape — evenodd turns it into a hole.
-  'M129 74 A29 29 0 1 1 71 74 A29 29 0 1 1 129 74 Z'
 
 interface LogoProps {
   className?: string
-  /** ROOKIE CARDS rather than the original singular ROOKIE CARD. */
-  plural?: boolean
 }
 
-/** Full lockup: the eye, the monogram and the name curved around it. */
-export function Logo({ className, plural = false }: LogoProps) {
-  // The curves are separate per wording: the longer word needs a shallower
-  // arc, or the final letters climb the sides of the eye.
-  const bottomArc = plural ? 'M6 78 Q100 196 194 78' : 'M10 80 Q100 190 190 80'
-  const bottomId = plural ? 'frc-arc-bottom-plural' : 'frc-arc-bottom'
-
+/** Full lockup: the brick, the monogram and the name curved around it. */
+export function Logo({ className }: LogoProps) {
   return (
     <svg
       className={className}
@@ -38,32 +25,37 @@ export function Logo({ className, plural = false }: LogoProps) {
       focusable="false"
     >
       <defs>
-        <path id="frc-arc-top" d="M8 68 Q100 -16 192 68" fill="none" />
-        <path id={bottomId} d={bottomArc} fill="none" />
+        <path id="rt-arc-top" d="M8 68 Q100 -16 192 68" fill="none" />
+        <path id="rt-arc-bottom" d="M10 80 Q100 190 190 80" fill="none" />
       </defs>
 
-      <path d={EYE} fillRule="evenodd" />
-
-      <text className="frc-logo-mono" x="100" y="74" textAnchor="middle" dominantBaseline="central">
-        FRC
+      {/* The brick: a rounded slab with two studs on top, drawn as one path
+          so it fills as a single even-odd shape. */}
+      <path
+        fillRule="evenodd"
+        d="M40 96 L40 84 Q40 78 46 78 L66 78 L66 66 Q66 60 72 60 L88 60 L88 78 L112 78 L112 66 Q112 60 118 60 L134 60 L134 78 L154 78 Q160 78 160 84 L160 96 Q160 102 154 102 L46 102 Q40 102 40 96 Z"
+      />
+      {/* The monogram, punched out of the brick with an even-odd hole. */}
+      <text className="rt-logo-mono" x="100" y="78" textAnchor="middle" dominantBaseline="central">
+        RT
       </text>
 
-      <text className="frc-logo-arc">
-        <textPath href="#frc-arc-top" startOffset="50%" textAnchor="middle">
-          FICTIONAL
+      <text className="rt-logo-arc">
+        <textPath href="#rt-arc-top" startOffset="50%" textAnchor="middle">
+          ROOKIE
         </textPath>
       </text>
 
-      <text className="frc-logo-arc">
-        <textPath href={`#${bottomId}`} startOffset="50%" textAnchor="middle">
-          {plural ? 'ROOKIE CARDS' : 'ROOKIE CARD'}
+      <text className="rt-logo-arc">
+        <textPath href="#rt-arc-bottom" startOffset="50%" textAnchor="middle">
+          TOYS
         </textPath>
       </text>
     </svg>
   )
 }
 
-/** Eye and monogram only — the arc lettering is illegible below about 90px. */
+/** Brick and monogram only — the arc lettering is illegible below about 90px. */
 export function LogoMark({ className }: LogoProps) {
   return (
     <svg
@@ -74,9 +66,12 @@ export function LogoMark({ className }: LogoProps) {
       aria-hidden="true"
       focusable="false"
     >
-      <path d={EYE} fillRule="evenodd" />
-      <text className="frc-logo-mono" x="100" y="74" textAnchor="middle" dominantBaseline="central">
-        FRC
+      <path
+        fillRule="evenodd"
+        d="M40 96 L40 84 Q40 78 46 78 L66 78 L66 66 Q66 60 72 60 L88 60 L88 78 L112 78 L112 66 Q112 60 118 60 L134 60 L134 78 L154 78 Q160 78 160 84 L160 96 Q160 102 154 102 L46 102 Q40 102 40 96 Z"
+      />
+      <text className="rt-logo-mono" x="100" y="78" textAnchor="middle" dominantBaseline="central">
+        RT
       </text>
     </svg>
   )

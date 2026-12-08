@@ -1,17 +1,19 @@
 /* ---------------------------------------------------------------------------
-   Fictional Rookie Cards — Collector Crypt branding
+   Rookie Toys — brand
 
-   Built on the Collector Crypt brand system: page black, Inter for text, a
-   monospace used only in capitals for the catalogue furniture, and the
-   signature blue-to-red gradient as a single hairline rule. Sections are
-   divided by 1px lines rather than shadows, and the gallery is ruled like a
-   table rather than floated as cards, because this is a database.
+   The structural system this stylesheet inherits: page black, a serif for
+   display, Inter for text, a monospace used only in capitals for the
+   catalogue furniture, and a signature gradient as a single hairline rule.
+   Sections are divided by 1px lines rather than shadows, and the gallery is
+   ruled like a table rather than floated as cards, because this is a
+   database.
 
-   Colours are sampled from the brand deck and from collectorcrypt.com, not
-   guessed; .brand-collector-crypt.md records where each one came from.
+   The ramp is this site's own: an amber run, light enough to read as
+   paper-and-box colour against page black. It replaced the borrowed
+   blue-to-red one on purpose — the identity is fresh, not inherited.
 
-   Every card is mounted with real margin around it rather than cropped,
-   because the cards themselves vary wildly in shape — graded slabs, raw
+   Every toy is mounted with real margin around it rather than cropped,
+   because toys vary wildly in shape — boxed figures, loose robots, plush,
    cards, landscape promos, boxed sets.
    --------------------------------------------------------------------------- */
 
@@ -115,15 +117,13 @@
 :root {
   --brand-ramp: linear-gradient(
     90deg,
-    #0d57fb 0%,
-    #0b82f9 12%,
-    #49bbf4 24%,
-    #f3f5e8 38%,
-    #fdf5d6 48%,
-    #f3c309 62%,
-    #f7b70d 72%,
-    #ec7808 86%,
-    #d4090b 100%
+    #6b4a08 0%,
+    #9a6d0c 18%,
+    #d99a06 38%,
+    #f5b301 55%,
+    #f7d154 72%,
+    #ffe9b0 88%,
+    #fdf4d8 100%
   );
 }
 
@@ -491,13 +491,13 @@ main:focus {
 
 /* The lettering is set in the site's own serif and tracked out the way the
    original mark is drawn. Sizes are in viewBox units, not pixels. */
-.frc-logo-arc {
+.rt-logo-arc {
   font-family: var(--display);
   font-size: 27px;
   letter-spacing: 2.6px;
 }
 
-.frc-logo-mono {
+.rt-logo-mono {
   font-family: var(--display);
   font-size: 26px;
   letter-spacing: 1.2px;
@@ -3297,7 +3297,7 @@ html.has-overlay body {
 }
 
 /* The Tally embed. The form inside wears Tally's styling; what this can do is
-   give it FRC's measure and keep it off the page edges. */
+   give it the site's measure and keep it off the page edges. */
 .tally-wrap {
   max-width: 44rem;
   margin-top: 1.6rem;
@@ -3309,7 +3309,8 @@ html.has-overlay body {
   min-height: 34rem;
   border: 0;
   /* Tally's embed renders on a transparent background, so the page's own
-     surface shows through and the form sits on FRC rather than on white. */
+     surface shows through and the form sits on the site rather than on
+     white. */
   color-scheme: normal;
 }
 

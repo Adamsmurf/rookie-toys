@@ -1,0 +1,8 @@
+{
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "apps/web/dist",
+  "redirects": [
+    { "source": "/toy/:id", "destination": "/toys/:id", "statusCode": 301 },
+    { "source": "/cards/:id", "destination": "/toys/:id", "statusCode": 301 }
+  ]
+}
