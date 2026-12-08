@@ -86,12 +86,3 @@ for (const [u, c] of best) {
   }
 }
 console.log(fixable === 0 ? '  none — the rule already picks the lowest we hold' : '')
-
-// TCG tab: same question
-console.log()
-console.log('=== TRADING CARD GAMES NOT ON #1 OR #0 ===')
-for (const c of cards.filter((x) => x.categories.includes('tcg'))) {
-  const n = num(c.toyInfo)
-  const label = n === null ? 'no number' : '#' + n
-  if (n === null || n > 1) console.log('  ' + label.padEnd(10), c.franchise.padEnd(26), c.character)
-}

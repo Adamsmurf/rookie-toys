@@ -49,7 +49,7 @@ for (const c of cards) {
 
   // ---- schema ----
   const req = ['id', 'franchise', 'character', 'year', 'toyInfo', 'description', 'funFacts',
-    'estimatedValue', 'rawPriceUsd', 'priceBasis', 'gradedPrices', 'exampleCert', 'image',
+    'estimatedValue', 'rawPriceUsd', 'priceBasis', 'gradedPrices', 'image',
     'noToyReason', 'mediaRank', 'revenueBillions', 'categories', 'sources']
   req.forEach((k) => { if (!(k in c)) add('A. missing field', `${id} — no "${k}"`) })
   if (ids.has(id)) add('A. duplicate id', id)
@@ -281,30 +281,19 @@ Object.entries(imgs).forEach(([f, who]) => {
 const used = new Set(
   cards.flatMap((c) => [c.image, ...(c.extraImages ?? []).map((e) => e.file)]).filter(Boolean),
 )
-// Kept on purpose: the photographs an entry used before it was re-pointed.
-// They are the evidence for what the entry used to claim, so they stay.
-// Kept on purpose: photographs an entry used before it was re-pointed or
-// re-graded. They are the evidence for what the entry used to claim.
-const KEPT = new Set(['mickey.jpg', 'pluto.jpg', 'superman.jpg', 'bart.jpg', 'daredevil.jpg',
-  'darthvader.jpg', 'black-widow-1975-topps.jpg', 'red-skull-1976-topps.jpg', 'donkeykong.jpg',
-  'avengers.jpg', 'cars.jpg', 'jamesbond.jpg', 'drdoom.jpg', 'wolverine.jpg', 'fred.jpg',
-  // entries that were removed; their photographs document what used to be here
-  'gizmo.jpg'])
-;[...onDisk].filter((f) => /\.(jpg|jpeg|png|webp|avif)$/i.test(f) && !used.has(f) && !KEPT.has(f))
+;[...onDisk].filter((f) => /\.(jpg|jpeg|png|webp|avif)$/i.test(f) && !used.has(f))
   .forEach((f) => add('B. orphan image on disk', f))
 
 const ranks = cards.filter((c) => c.mediaRank !== null).map((c) => c.mediaRank)
 const dupeRanks = [...new Set(ranks.filter((r, i) => ranks.indexOf(r) !== i))]
 if (dupeRanks.length) add('G. duplicate media ranks', dupeRanks.join(', '))
-for (let r = 1; r <= 50; r++) if (!ranks.includes(r)) add('G. missing media rank', String(r))
 
-// A Pokémon whose first card was a Bandai Carddass also has its first game
-// card, shown only with "Pokémon TCG only" ticked. The
-// two often share a year, so the game cards are counted on their own.
+// The same character and year twice is usually a real duplicate — unless the
+// two entries are deliberately different markets of one mold, which carry
+// different characters.
 const seen = {}
 cards.forEach((c) => {
-  const tcgAlt = (c.categories || []).includes('pokemon-tcg') ? ' | tcg' : ''
-  const k = c.character.toLowerCase().trim() + ' | ' + c.year + tcgAlt
+  const k = c.character.toLowerCase().trim() + ' | ' + c.year
   ;(seen[k] = seen[k] || []).push(c.id)
 })
 Object.entries(seen).forEach(([k, v]) => {
@@ -344,4 +333,4 @@ for (const k of Object.keys(F).sort()) {
   v.slice(0, 12).forEach((l) => console.log('   ' + l))
   if (v.length > 12) console.log(`   ...and ${v.length - 12} more`)
 }
-console.log(`\n==== ${total} findings in ${Object.keys(F).length} categories, across ${cards.length} cards ====`)
+console.log(`\n==== ${total} findings in ${Object.keys(F).length} categories, across ${cards.length} toys ====`)
