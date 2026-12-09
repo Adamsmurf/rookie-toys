@@ -6,12 +6,12 @@ import { toys } from '../lib/toys'
  * The front page's introduction, told through five of its most surprising
  * entries.
  *
- * The site's idea is easier to show than to state: before the film, the game
- * or the cartoon anyone remembers, there was a toy — and it is usually not
- * the toy they would guess, or not the year. Transformers has a first toy a
- * year older than Transformers. The Megazord is Japanese and predates Power
- * Rangers. So the hero is those toys, one at a time, in the order they were
- * printed, each with the single fact that makes it surprising.
+ * The site's idea is easier to show than to state: the toy may predate the
+ * fame or follow it — Transformers has a first toy a year older than
+ * Transformers, while Ben 10's toys came a year after the show — and either
+ * way it is rarely the one you would guess. So the hero is those toys, one
+ * at a time, in the order they were printed, each with the single fact that
+ * makes it surprising.
  *
  * Every line below is taken from the entry it points at. None of it is
  * written for the hero and true only here.
@@ -121,8 +121,8 @@ export function Hero() {
       onBlur={() => setPaused(false)}
     >
       <h1 className="hero-title">
-        Before the film, the game or the cartoon, there was a toy — and it is rarely the one you
-        would guess.
+        The first licensed toy a character ever had — and it is rarely the one
+        you would guess.
       </h1>
 
       {/* The frame the five toys share. With no photographs yet, each slide
