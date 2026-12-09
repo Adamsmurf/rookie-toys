@@ -34,7 +34,11 @@
     "gradedPrices": [],
     "sources": [
       { "label": "Optimus Prime — TFWiki", "url": "https://tfwiki.net/wiki/Optimus_Prime_(G1)" },
-      { "label": "Optimus Prime — Wikipedia", "url": "https://en.wikipedia.org/wiki/Optimus_Prime" }
+      { "label": "Optimus Prime — Wikipedia", "url": "https://en.wikipedia.org/wiki/Optimus_Prime" },
+      {
+        "label": "Photograph: eBay listing (seller's photo), December 2026",
+        "url": "https://www.ebay.com/itm/116927347552"
+      }
     ]
   },
   "lion-o-ljn-1985": {
@@ -46,7 +50,11 @@
     "estimatedValue": "Not yet priced: no sold listings gathered for this entry.",
     "gradedPrices": [],
     "sources": [
-      { "label": "ThunderCats — Wikipedia", "url": "https://en.wikipedia.org/wiki/ThunderCats" }
+      { "label": "ThunderCats — Wikipedia", "url": "https://en.wikipedia.org/wiki/ThunderCats" },
+      {
+        "label": "Photograph: eBay listing (seller's photo), December 2026",
+        "url": "https://www.ebay.com/itm/176441232357"
+      }
     ]
   },
   "quicksilver-kenner-1986": {

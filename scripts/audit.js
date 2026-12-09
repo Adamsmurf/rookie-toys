@@ -177,29 +177,13 @@ for (const c of cards) {
   if (headNums.length && shownNums.length && !shownNums.some((n) => headNums.includes(n))) {
     add('F. photo is a different card than the one indexed', `${id} — indexes #${headNums.join('/#')}, shows #${shownNums.join('/#')}`)
   }
-  // ---- does the entry say WHICH card it indexes? ----
-  // A number is only one of the ways a card is named. Modern TCGs use
-  // alphanumeric codes (OP01-003, WTR041, 1R89, 忍-1); unnumbered sticker sets
-  // are identified by their printed caption; and some cards genuinely carry no
-  // number at all, which the entry says out loud. Only an entry that does none
-  // of these leaves the reader unable to tell which card is on the page.
-  const NAMES_A_CARD = [
-    /#\s?[A-Za-z]{0,3}\d/,                   // #12, #P1, #BO-01
-    /\b\d{1,3}\/\d{2,4}\b/,                  // 034/298
-    /\b\d{3}\/[A-Za-z]{1,4}(?:-P)?\b/,         // promo numbers: 030/S-P, 053/XY-P, 019/PLAY
-    /\b\d+ of \d+\b/i,                      // 1 of 12
-    /\bN(?:o|°)\.?\s?\d/i,                  // No. 5533, N° 60
-    /\b[A-Z]{1,4}\d{2,3}(?:-\d+)?\b/,       // OP01-003, WTR041, 1R89, GD01-001
-    /\b[A-Z]{1,4}-[A-Z]?\d{2,3}\b/,          // SP-002, C-J09, BO-01, DPT-83
-    /[\u4e00-\u9fff]-\s?\d/,                // 忍-1
-    /\bMOVIE\s?\d{1,3}\b/,                  // Carddass Anime Collection MOVIE21
-    /['"“”‘’][^'"“”‘’]{4,}['"“”‘’]/,         // identified by its printed caption
-    /unnumbered|no trading card release|carry no printed date/i,
-    /(card|sticker|promo) number (unestablished|could not)|number unestablished/i,
-    /prints no collector numbers|carries no number|catalogued by name|identified by name|suits and ranks|was not established/i,
-  ]
-  if (c.image && !NAMES_A_CARD.some((re) => re.test(c.toyInfo))) {
-    add('F. entry does not say which card it is', `${id} — ${c.toyInfo.slice(0, 74)}`)
+  // ---- does the entry say WHICH toy it indexes? ----
+  // Toys rarely carry printed numbers, so the identifier is structural: the
+  // maker and the toy line name the object the way a set number names a card.
+  // Both fields are required on a photographed entry; the toyInfo sentence
+  // carries the wave or variant number where one exists.
+  if (c.image && (!c.maker || !c.toyLine)) {
+    add('F. entry does not say which toy it is', `${id} — maker or toy line missing`)
   }
 
   // ---- a price fragment stranded in front of the measured one ----
