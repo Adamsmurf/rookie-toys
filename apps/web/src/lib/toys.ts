@@ -89,7 +89,7 @@ export interface Toy {
   maker: string
   toyLine: string
   /** The market this release shipped in: the JP/US split is the site's spine. */
-  region: 'US' | 'JP' | 'EU'
+  region: 'US' | 'JP' | 'EU' | 'AU'
   /**
    * The one-line price for the grid, always in US dollars: "$25 – $140",
    * "Under $1", "—". Authored, not parsed, so no tile ever shows a truncated

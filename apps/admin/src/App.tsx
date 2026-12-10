@@ -14,7 +14,7 @@ const CATEGORY_LABELS: Record<Category, string> = {
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[]
 
-const REGIONS = ['US', 'JP', 'EU'] as const
+const REGIONS = ['US', 'JP', 'EU', 'AU'] as const
 
 type Region = (typeof REGIONS)[number]
 

@@ -10,12 +10,284 @@
     "region": "US",
     "rawPriceUsd": "—",
     "priceBasis": "none",
+    "image": "mickey-mouse-charlotte-clark-1930.jpg",
+    "noToyReason": "",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Unlicensed Mickey merchandise existed from 1928. The cutoff rule is licensed, mass-market, sold as a character product — which is why 1930 and not 1928 is the rookie year.",
+    "noteKind": "info"
+  },
+  {
+    "id": "superman-ideal-wooden-doll-1940",
+    "franchise": "DC",
+    "character": "Superman",
+    "year": 1940,
+    "toyInfo": "13-inch jointed wooden-and-composition Superman doll with roughly 16 points of articulation, made by Ideal Novelty and Toy Co. for the US market.",
+    "maker": "Ideal Novelty and Toy Company",
+    "toyLine": "Superman (Ideal jointed doll)",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
     "image": "",
     "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
-    "note": "Unlicensed Mickey merchandise existed from 1928. The cutoff rule is licensed, mass-market, sold as a character product — which is why 1930 and not 1928 is the rookie year.",
+    "categories": [
+      "rookies"
+    ],
+    "note": "The evidence supports the 1939/1940 Ideal Superman doll as DC's first licensed character toy - and as the first superhero toy of any kind - well over two decades before Captain Action (1966) or the Ideal Batman figures of the mid-1940s. Collector references and the Smithsonian describe it as the first Superman toy, a mass-produced retail doll, licensed from Superman's publishers (then National Allied/Periodical Publications, later DC). The exact first-release year is the one open point: Wikipedia says the first toy was a wooden doll in 1939 (with the Superman #5 toy ad running May 1940), while Heritage Auctions and other dealer references catalog the jointed doll as 1940; entries here use 1940 with 1939 flagged as possible."
+  },
+  {
+    "id": "looney-tunes-bugs-bunny-mh-novelty-1940s",
+    "franchise": "Looney Tunes",
+    "character": "Bugs Bunny",
+    "year": 1945,
+    "toyInfo": "M&H Novelty Corp. (New York) molded-face and felt stuffed Bugs Bunny dolls made under license from Warner Bros. Cartoons Inc., sold in the US in the 1940s in several sizes with original Warner Bros. Cartoons labels; year is an approximation within that decade.",
+    "maker": "M&H Novelty Corp.",
+    "toyLine": "M&H Novelty Warner Bros. character dolls",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: collectors and dealer records date M&H's Warner Bros. Bugs Bunny dolls broadly to the 1940s (Bugs debuted in A Wild Hare, July 1940); no source pins the first release to a specific year, and no pre-1940s licensed Bugs Bunny toy has been documented, so whether a 1940 or 1941 item beats these is unresolved. The chosen 1945 is a decade midpoint, not a documented date. Knickerbocker's better-known Looney Tunes plush and puppets came later (first wave spring 1954, Bugs as flagship). Licensing is evidenced by surviving original labels reading M&H Novelty Corp. N.Y. / Warner Bros. Cartoons Inc."
+  },
+  {
+    "id": "lego-brick-lego-1949",
+    "franchise": "LEGO",
+    "character": "The LEGO Brick",
+    "year": 1949,
+    "toyInfo": "LEGO 'Automatic Binding Bricks' plastic brick sets, The LEGO Group, Denmark — the first LEGO plastic building brick, stacked by a slotted design that did not yet lock.",
+    "maker": "LEGO Group",
+    "toyLine": "Automatic Binding Bricks",
+    "region": "EU",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "The franchise IS the toy: LEGO's first toy is the LEGO brick itself. The 1949 'Automatic Binding Bricks' (sold in Denmark only, inspired by Hilary Page's Kiddicraft Self-Locking Building Brick) are the first LEGO plastic brick; the familiar stud-and-tube clutch brick was patented by Godtfred Kirk Christiansen on 28 January 1958, which is why 1958 is sometimes cited instead — the earlier brick wins under the franchise-first rule. Editorial lineage: Ole Kirk Christiansen's Billund workshop began making wooden toys in the early 1930s and the LEGO name was coined in 1934, a decade before the first plastic brick.",
+    "noteKind": "info"
+  },
+  {
+    "id": "snoopy-hungerford-1958",
+    "franchise": "Peanuts",
+    "character": "Snoopy",
+    "year": 1958,
+    "toyInfo": "Hungerford Plastics Corp. Peanuts hollow vinyl character doll of Snoopy, US market, among the first licensed Peanuts playthings of 1958.",
+    "maker": "Hungerford Plastics Corp.",
+    "toyLine": "Peanuts vinyl character dolls",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "The commonly assumed first Snoopy toy maker, Determined Productions, actually came later: the Charles M. Schulz Museum credits Determined with the first plush Snoopy doll in 1968. Hungerford Plastics Corp. made the first licensed Peanuts character dolls (including Snoopy) in unbreakable vinyl in 1958, per The Strong museum and a Peanuts Wikipedia summary; some secondary sources loosely group early Peanuts toys under 1958 without naming the maker.",
+    "noteKind": "info"
+  },
+  {
+    "id": "barbie-mattel-1959",
+    "franchise": "Barbie",
+    "character": "Barbie",
+    "year": 1959,
+    "toyInfo": "Original #1 Ponytail Barbie (stock #850) in the black-and-white striped swimsuit, Mattel, US market, the 1959 debut edition.",
+    "maker": "Mattel",
+    "toyLine": "Barbie",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Debut date March 9, 1959 (American International Toy Fair, New York) is consistently reported by Wikipedia, Britannica, History.com, and the Library of Congress; the doll itself is the character's first retail toy. No open questions.",
+    "noteKind": "info"
+  },
+  {
+    "id": "gi-joe-hasbro-12-inch-1964",
+    "franchise": "G.I. Joe",
+    "character": "G.I. Joe",
+    "year": 1964,
+    "toyInfo": "12-inch poseable soldier figure ('action figure') launched by Hasbro in four initial versions - Action Soldier, Action Sailor, Action Pilot, Action Marine - for the US market.",
+    "maker": "Hasbro",
+    "toyLine": "G.I. Joe (12-inch)",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "noteKind": "info",
+    "note": "The archetype and a clean case: Hasbro's own 1964 12-inch line, often credited as the world's first action figure, is the earliest toy of the G.I. Joe character and was created and owned by the brand's owner, so licensing is inherent. All four cutoff tests pass. Only the exact debut date is fuzzy (sources split between a February 1964 launch and first public showing at the New York Toy Fair on February 9, 1964 - the year itself is not in doubt)."
+  },
+  {
+    "id": "captain-america-ideal-captain-action-1966",
+    "franchise": "Marvel",
+    "character": "Captain America",
+    "year": 1966,
+    "toyInfo": "Captain America uniform-and-mask set for Ideal's 12-inch Captain Action figure, sold separately at US retail in the line's first 1966 wave.",
+    "maker": "Ideal Toy Company",
+    "toyLine": "Captain Action",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Marvel's first licensed toy is genuinely contested. 1940s Captain America memorabilia exists (e.g. the 1941 Sentinels of Liberty fan-club kit, sold by mail order for a dime, and wartime paper premiums like the airplane recognition dial), but these are premiums/fan-club paper rather than mass-produced retail toys, so they fail test 1; the 1966 Milton Bradley 'Captain America' board game is licensed retail but a game rather than a character toy figure. What remains is Ideal's Captain Action line: Wikipedia and dealer listings place the Captain America uniform set in the original 1966 wave (ComicBook.com adds Sgt. Fury), while some collectors date Marvel costumes to 1967 - and Marx's 1967 unarticulated Marvel Super-Heroes figures were the first all-Marvel toyline one year later. If the 1966 dating of the Captain Action Captain America set holds, it beats Marx by about a year; the exact release split between 1966 and 1967 is still unresolved."
+  },
+  {
+    "id": "uss-enterprise-amt-1967",
+    "franchise": "Star Trek",
+    "character": "USS Enterprise (NCC-1701)",
+    "year": 1967,
+    "toyInfo": "AMT Star Trek USS Enterprise 18-inch 1/650-scale injection-molded model kit (US), first released mid-1967.",
+    "maker": "AMT",
+    "toyLine": "AMT Star Trek model kits",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "AMT began selling the kit in June 1967, but many sources (including the box) carry a 1966 copyright, so the kit is often dated '1966' — the year used here is the retail year. No Star Trek figure, doll or plush is documented earlier: AMT's Enterprise is widely cited as the first licensed Star Trek toy, predating Mego's 1974 figures by seven years, and the kit went on to sell over a million units. No open questions.",
+    "noteKind": "info"
+  },
+  {
+    "id": "hello-kitty-sanrio-1975",
+    "franchise": "Hello Kitty",
+    "character": "Hello Kitty",
+    "year": 1975,
+    "toyInfo": "Sanrio's first Hello Kitty product, a small clear vinyl coin purse sold in Japan in March 1975, the character's first mass-produced retail item.",
+    "maker": "Sanrio",
+    "toyLine": "Sanrio character goods",
+    "region": "JP",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "The character was created in 1974 by designer Yuko Shimizu, but the first product carrying her appeared in March 1975, so 1975 is used as the first-toy year. The item is a character-goods accessory (coin purse) rather than a play toy, which is standard practice for Sanrio's merchandising model; the ~¥220 price figure comes from a single press source and should be treated as approximate.",
+    "noteKind": "info"
+  },
+  {
+    "id": "luke-skywalker-kenner-1978",
+    "franchise": "Star Wars",
+    "character": "Luke Skywalker",
+    "year": 1978,
+    "toyInfo": "Kenner Star Wars wave 1 Luke Skywalker 3¾-inch figure (US), first distributed through the Early Bird promotion and the 12-back retail card.",
+    "maker": "Kenner",
+    "toyLine": "Kenner Star Wars",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: whether Takara's Japanese figures actually beat Kenner's to shelves in 1978 is not settled. Takara held the Japan license (the film only opened in Japan on June 24, 1978) and released 3¾-inch figures with Takara-sculpted Vader, C-3PO and Stormtrooper, plus missile-firing die-cast toys that anticipated Kenner's canceled rocket-firing Boba Fett — but the film had already been out in the US for a year by then. On the US side, Kenner sold Early Bird Certificate Packages at retail for Christmas 1977 and the four redemption figures (Luke, Leia, Chewbacca, R2-D2) shipped to households February–June 1978, with wide retail availability of the 3¾-inch and 12-inch figures through mid-to-late 1978. So Kenner's mail-order figures predate everything, but the ordering of the very first figure at retail (Kenner US vs Takara JP) is genuinely contested; release months here are approximate. Luke is chosen as the best-evidenced first-line candidate: he was one of the four Early Bird figures and headlined the first retail waves.",
+    "noteKind": ""
+  },
+  {
+    "id": "frodo-knickerbocker-1979",
+    "franchise": "The Lord of the Rings",
+    "character": "Frodo Baggins",
+    "year": 1979,
+    "toyInfo": "Knickerbocker The Lord of the Rings Frodo action figure (US), licensed from the Ralph Bakshi animated film.",
+    "maker": "Knickerbocker",
+    "toyLine": "Knickerbocker The Lord of the Rings",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: the release year is reported as both 1978 and 1979 by collector sources. The Bakshi film opened in November 1978 and the Knickerbocker line was produced to tie in with it, but most checklists (figurerealm, tolkienguide, vintageactionfigures) date the eight-figure line to 1979, and some sources list only six character figures plus steeds; the exact release month is not documented. Licensed Tolkien merchandise before this was almost entirely books, calendars, posters and board games rather than toys, so Knickerbocker stands as the first Tolkien action figures either way. Frodo is chosen as the protagonist of the line.",
+    "noteKind": ""
+  },
+  {
+    "id": "he-man-mattel-motu-1982",
+    "franchise": "Masters of the Universe",
+    "character": "He-Man",
+    "year": 1982,
+    "toyInfo": "5.5-inch He-Man action figure from Mattel's original Masters of the Universe first wave, released at US retail in 1982 with early lore told through pack-in mini-comics.",
+    "maker": "Mattel",
+    "toyLine": "Masters of the Universe",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "noteKind": "info",
+    "note": "Clean case. Mattel introduced the original Masters of the Universe figure line in 1982 (unveiled at the American International Toy Fair), and He-Man headlined the first wave alongside Man-At-Arms, Teela, Stratos, Zodac, Beast Man and Mer-Man. Mattel owns the property outright, the figure was a mass-produced retail toy, and no earlier licensed toy of the character exists."
+  },
+  {
+    "id": "my-little-pony-hasbro-1982",
+    "franchise": "My Little Pony",
+    "character": "My Little Pony (The Original Six)",
+    "year": 1982,
+    "toyInfo": "The first six Generation 1 My Little Pony Earth ponies with brushable hair, Hasbro, US market, the 1982 first-year launch set.",
+    "maker": "Hasbro",
+    "toyLine": "My Little Pony (Generation 1)",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "My Pretty Pony (1981, Hasbro's Romper Room division, a roughly 10-11 inch brown hard-plastic pony with a white blaze) is the direct predecessor, but it was a single unnamed pony figure, not the named My Little Pony characters; Hasbro launched the smaller, colorful named-pony My Little Pony line in 1982. Collectors unofficially call the 1982 line Generation One (G1).",
     "noteKind": "info"
   },
   {
@@ -29,13 +301,36 @@
     "region": "JP",
     "rawPriceUsd": "—",
     "priceBasis": "none",
+    "image": "diaclone-battle-convoy-1983.jpg",
+    "noToyReason": "",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "The character Optimus Prime does not exist on this entry. This is the mold's first release, one year older than the character it became — and per the franchise-first rule, the earlier market wins the shelf.",
+    "noteKind": "info"
+  },
+  {
+    "id": "tenderheart-bear-kenner-care-bears-1983",
+    "franchise": "Care Bears",
+    "character": "Tenderheart Bear",
+    "year": 1983,
+    "toyInfo": "Kenner Care Bears plush (with poseable figures and miniatures in the same first line) of Tenderheart Bear, the franchise's flagship character, for the US market.",
+    "maker": "Kenner",
+    "toyLine": "Care Bears",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
     "image": "",
     "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
-    "note": "The character Optimus Prime does not exist on this entry. This is the mold's first release, one year older than the character it became — and per the franchise-first rule, the earlier market wins the shelf.",
-    "noteKind": "info"
+    "categories": [
+      "rookies"
+    ],
+    "noteKind": "info",
+    "note": "Dates verified: the characters were painted for American Greetings greeting cards in 1981, the franchise was formally launched at a September 24, 1982 event in New York City before any toy was on shelves, and Kenner produced the first toys the following Spring 1983 - plush teddy bears plus plastic poseable figures and miniatures - as American Greetings introduced the characters to the general public at the February 1983 Toy Fair. So '1982' marks the corporate launch, while the first actual toys are Kenner's 1983 line; Tenderheart Bear was one of the original ten bears and fronts the classic logo."
   },
   {
     "id": "optimus-prime-hasbro-1984",
@@ -52,9 +347,31 @@
     "noToyReason": "",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
+    "categories": [
+      "rookies"
+    ],
     "note": "The character was created for Hasbro's 1984 Western line; the tooling is Takara's 1983 Diaclone release. Character rookie and franchise first are different questions, and this entry is only the first of them.",
     "noteKind": "info"
+  },
+  {
+    "id": "thomas-the-tank-engine-ertl-1984",
+    "franchise": "Thomas & Friends",
+    "character": "Thomas the Tank Engine",
+    "year": 1984,
+    "toyInfo": "ERTL 1:64-scale die-cast Thomas with painted metal body, plastic wheels and sticker-expression decals, The ERTL Company — first released in the UK market.",
+    "maker": "ERTL",
+    "toyLine": "ERTL 1:64 Scale Die-cast Range",
+    "region": "EU",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: the dating is contested. A 2025 Global Toy News retrospective by Todd Coopee says ERTL launched its Thomas die-cast range in 1984 with Thomas alone, while collector wikis date the first Thomas model to 1985–1987 (early sticker-face variants later reworked into fixed plastic faces). Hornby's crude faceless push-along 'Playtrains' Thomas, Percy, James and Gordon also appeared in 1984, the year the TV series debuted — so 1984 is the earliest evidenced year, but whether ERTL or Hornby shipped first within it is unresolved. Learning Curve's wooden railway came later (introduced 1992, first sold at the February 1993 Toy Fair)."
   },
   {
     "id": "lion-o-ljn-1985",
@@ -71,9 +388,51 @@
     "noToyReason": "",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
+    "categories": [
+      "rookies"
+    ],
     "note": "",
     "noteKind": "info"
+  },
+  {
+    "id": "goku-epoch-dragon-ball-1986",
+    "franchise": "Dragon Ball",
+    "character": "Son Goku",
+    "year": 1986,
+    "toyInfo": "14 cm articulated Son Goku figure with Kinto'un cloud, Nyoi-bō staff, nunchucks, tonfa and cloth outfit, Epoch, Japan market, 1986 first officially licensed Dragon Ball figure line.",
+    "maker": "Epoch",
+    "toyLine": "Dragon Ball (Epoch licensed figures)",
+    "region": "JP",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: (1) Exact month of the 1986 Epoch release is unverified — the Toei anime premiered February 26, 1986 and Epoch was the first company to hold the official Dragon Ball figure license that year, but no primary catalog date was found. (2) Epoch also shipped soft dolls, a keshigomu (eraser) set, puppets and a Power Pole prop in 1986, and which of those items hit shelves first is undetermined. (3) Epoch's soft-doll line is documented as Dragon Ball Soft Dolls (ドラゴンボール ソフト人形) with Goku (~10 cm), Bulma and Oolong — poorly documented, so the articulated Goku figure and the soft doll may have debuted the same year."
+  },
+  {
+    "id": "mario-avanti-1986",
+    "franchise": "Super Mario",
+    "character": "Mario",
+    "year": 1986,
+    "toyInfo": "Avanti officially licensed Super Mario Bros. plush doll with suction-cup hanger and '©Nintendo' paper tag, Japan — the first commercially released Mario plush.",
+    "maker": "Avanti",
+    "toyLine": "Avanti Super Mario Bros. plush dolls",
+    "region": "JP",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: the 1986 year comes from collector threads and surviving paper tags, not an archived manufacturer catalogue, and possible earlier Japanese prize or gashapon Mario items are undocumented. An even earlier Etone 'Jumpman' plush from the Donkey Kong era exists only as a factory prototype that was never released, so collectors treat Avanti as the first commercially released Mario plush — but the verdict is collector consensus, not primary-source proof. If an earlier licensed Mario item surfaces, this entry changes."
   },
   {
     "id": "quicksilver-kenner-1986",
@@ -86,11 +445,13 @@
     "region": "US",
     "rawPriceUsd": "—",
     "priceBasis": "none",
-    "image": "",
-    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "image": "quicksilver-kenner-1986.jpg",
+    "noToyReason": "",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
+    "categories": [
+      "rookies"
+    ],
     "note": "",
     "noteKind": "info"
   },
@@ -105,13 +466,35 @@
     "region": "US",
     "rawPriceUsd": "—",
     "priceBasis": "none",
+    "image": "leonardo-playmates-1988.jpg",
+    "noToyReason": "",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "First appearance (Mirage comic, 1984) and rookie toy (1988) are four years apart — both dates are recorded, and only the second makes something a rookie toy.",
+    "noteKind": "info"
+  },
+  {
+    "id": "sonic-the-hedgehog-sega-1991",
+    "franchise": "Sonic the Hedgehog",
+    "character": "Sonic the Hedgehog",
+    "year": 1991,
+    "toyInfo": "Sega 'Sonic the Hedgehog and Friends Set' UFO Catcher prize plush with Japanese Sonic 1 logo tag, Japan — the Sonic variant with felt eyes and basic shoes.",
+    "maker": "Sega",
+    "toyLine": "Sonic the Hedgehog and Friends Set (SegaSonic UFO plush)",
+    "region": "JP",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
     "image": "",
     "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
-    "note": "First appearance (Mirage comic, 1984) and rookie toy (1988) are four years apart — both dates are recorded, and only the second makes something a rookie toy.",
-    "noteKind": "info"
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: fan archives (Sonic Retro, Sonic Wiki Zone) date the first UFO Catcher plush set to 1991 with tags bearing the Japanese Sonic 1 logo, but the exact launch month is approximate ('summer 1991' per collector guides). These plushes were prizes from Sega's own UFO Catcher machines rather than items sold on retail shelves — the first western retail figure line (TOMY's Sonic figures, 1992) is sometimes cited as 'the first Sonic toy' for that reason."
   },
   {
     "id": "daizyuzin-bandai-1992",
@@ -124,12 +507,35 @@
     "region": "JP",
     "rawPriceUsd": "—",
     "priceBasis": "none",
+    "image": "daizyuzin-bandai-1992.jpg",
+    "noToyReason": "",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: exact 1992 retail dates for the Zyuranger toy line; which items reached retail versus catalog only; whether any MMPR item shipped before its Japanese equivalent. The case stays open until the evidence settles it."
+  },
+  {
+    "id": "beanie-babies-ty-original-nine-1993",
+    "franchise": "Beanie Babies",
+    "character": "The Original Nine",
+    "year": 1993,
+    "toyInfo": "The Original Nine Beanie Babies (Legs, Squealer, Spot, Flash, Splash, Chocolate, Patti, Brownie/Cubbie, Pinchers), bean-filled plush by Ty Inc., US market, the 1993 debut set.",
+    "maker": "Ty Inc.",
+    "toyLine": "Beanie Babies",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
     "image": "",
     "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
-    "note": "Open questions: exact 1992 retail dates for the Zyuranger toy line; which items reached retail versus catalog only; whether any MMPR item shipped before its Japanese equivalent. The case stays open until the evidence settles it."
+    "categories": [
+      "rookies"
+    ],
+    "note": "The nine debuted as one set at the 1993 North American International/World Toy Fair in New York City, so no single character was first; widespread retail availability began later, in Chicago stores around 1994 at about $5. The 'birthdays' printed on later hang tags (e.g., Patti's January 6, 1993) are tag content added in later generations, not retail release dates.",
+    "noteKind": "info"
   },
   {
     "id": "mmpr-red-ranger-bandai-1993",
@@ -142,13 +548,178 @@
     "region": "US",
     "rawPriceUsd": "—",
     "priceBasis": "none",
+    "image": "mmpr-red-ranger-bandai-1993.jpg",
+    "noToyReason": "",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "US release dates are the character's rookie; most of the 1993 line re-tooled Bandai Japan's 1992 Zyuranger tooling.",
+    "noteKind": "info"
+  },
+  {
+    "id": "tyrannosaurus-rex-kenner-1993",
+    "franchise": "Jurassic Park",
+    "character": "Tyrannosaurus rex",
+    "year": 1993,
+    "toyInfo": "Kenner Jurassic Park Series 1 Tyrannosaurus rex (US), the centerpiece of the first Jurassic Park toy line.",
+    "maker": "Kenner",
+    "toyLine": "Kenner Jurassic Park Series 1",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
     "image": "",
     "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
-    "note": "US release dates are the character's rookie; most of the 1993 line re-tooled Bandai Japan's 1992 Zyuranger tooling.",
+    "categories": [
+      "rookies"
+    ],
+    "note": "Kenner started production on the 1993 line before the film's script was even finalized, and Series 1 rolled out from spring 1993 (about March) through December, reaching shelves around the film's June 11, 1993 release; it is consistently cited as the first Jurassic Park toy line and no earlier licensed Jurassic Park toy is known. Because of the early production start, some first-wave sculpts diverged from the finished film's creatures. No open questions.",
     "noteKind": "info"
+  },
+  {
+    "id": "toy-story-woody-thinkway-1995",
+    "franchise": "Pixar",
+    "character": "Woody",
+    "year": 1995,
+    "toyInfo": "Thinkway Toys' original Toy Story line, including the poseable pull-string talking Woody doll and the 12-inch electronic Buzz Lightyear action figure, released in the US in 1995 around the film's November 22 theatrical premiere.",
+    "maker": "Thinkway Toys",
+    "toyLine": "Toy Story (original Thinkway line)",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Disney shopped Toy Story toy rights at Toy Fair in February 1995 and only small Canadian maker Thinkway took the deal, with roughly five months of lead time before the film's release. Thinkway is uncontested as the first licensed Toy Story toy maker; the exact first on-shelf month is less certain (one merchandise wiki dates the pull-string Woody to August 1995, other accounts describe toys shipping around the November 1995 premiere and selling out through the 1995-96 holidays).",
+    "noteKind": "info"
+  },
+  {
+    "id": "pikachu-bandai-pokemon-kids-1996",
+    "franchise": "Pokémon",
+    "character": "Pikachu",
+    "year": 1996,
+    "toyInfo": "Pokémon Kids Part 1 #006 Pikachu 4–5 cm soft-vinyl finger-puppet figure sold blind-boxed with ramune candy and a Pokédex sticker card, Bandai, Japan market, October 1996 first-wave release.",
+    "maker": "Bandai",
+    "toyLine": "Pokémon Kids (Part 1)",
+    "region": "JP",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: (1) Part 1 was a blind box with eight figures (Squirtle, Charizard, Bulbasaur, Charmander, Jigglypuff, Pikachu, Slowbro, Mew), so which figure actually reached shelves first cannot be pinned down; Charizard is the box-art Pokémon, Pikachu is the franchise mascot. (2) The line is a candy-toy (shokugan) figure; if only standalone-carded toys counted, Tomy's first Pokémon figures (April 1997, Monster Collection era) would be the earliest instead — Bulbapedia dates Tomy's first Pokémon toys to April 1997 while collector sources sometimes cite 1996."
+  },
+  {
+    "id": "yami-yugi-bandai-yugioh-collection-1998",
+    "franchise": "Yu-Gi-Oh!",
+    "character": "Yami Yugi",
+    "year": 1998,
+    "toyInfo": "Yami Yugi with Dark Magician PVC figure from the Yu-Gi-Oh! Collection (遊戯王コレクション) ramune-candy shokugan line, Bandai, Japan market, 1998 first box tied to the Toei anime.",
+    "maker": "Bandai",
+    "toyLine": "Yu-Gi-Oh! Collection (shokugan)",
+    "region": "JP",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: (1) The 1998 year for the first Yu-Gi-Oh! Collection box is documented by Yugipedia (Bandai Candy line, 1998–1999, Toei-anime based), but no exact month was found. (2) The collector site Hello-Mac confirms the line is PVC figures plus mini-cards sold with candy and notes three known package types, while explicitly stating it remains unverified which package was the true first wave. (3) The first box's figure pool included seven character figures (Yugi Muto, Jonouchi, Honda, Yami Yugi twice — Dark Magician and Exodia — Kaiba, Anzu) and nine monster figures, so the actual earliest-sold figure is unknowable; Yami Yugi + Dark Magician is chosen as the protagonist pairing."
+  },
+  {
+    "id": "luffy-bandai-one-piece-swing-1999",
+    "franchise": "One Piece",
+    "character": "Monkey D. Luffy",
+    "year": 1999,
+    "toyInfo": "Monkey D. Luffy ball-chain figure from ワンピー大海賊スイング (One Piece Great Pirates Swing), Bandai Gashapon, Japan market, 1999 first capsule figure series, ¥200 capsule.",
+    "maker": "Bandai",
+    "toyLine": "One Piece Swing / ワンピースイング (Gashapon)",
+    "region": "JP",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: (1) The 1999 date for the first One Piece Swing wave (Luffy, Zoro, Nami, Usopp, young Luffy, Shanks) rests on one Japanese collector catalog (Dream Hobby); no exact month is published and Bandai's own catalog search only reaches the Part 3 wave (August 2000), so the month is flagged approximate. (2) The anime began October 20, 1999, so a same-year capsule debut is plausible but unconfirmed against earlier non-capsule items — the earliest dated Bandai toy catalog entry found is the Guragura Going Merry ship playset (May 2000) and Full Color Collection Part 1 (mid-December 1999), both after the Swing."
+  },
+  {
+    "id": "dora-fisher-price-plush-2001",
+    "franchise": "Dora the Explorer",
+    "character": "Dora",
+    "year": 2001,
+    "toyInfo": "Fisher-Price's first Dora the Explorer items in the US in 2001, including small Dora plush dolls and the Collectible Friend Dora figurine, released after the Nick Jr. show premiered in August 2000.",
+    "maker": "Fisher-Price",
+    "toyLine": "Dora the Explorer (early Fisher-Price line)",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: Fisher-Price was Nickelodeon's master toy licensee for Dora and produced 2001-dated items (a Google Arts & Culture catalog record shows a Fisher-Price Collectible Friend Dora figurine dated 2001; small 2001 Fisher-Price Dora plush appear in collector listings), but which specific item was the very first on shelves in 2001 is not pinned down. Fisher-Price's better-known We Did It! Dancing Dora doll first appeared in 2002, a year later."
+  },
+  {
+    "id": "harry-potter-lego-2001",
+    "franchise": "Harry Potter (Wizarding World)",
+    "character": "Harry Potter",
+    "year": 2001,
+    "toyInfo": "LEGO Harry Potter Philosopher's Stone wave 1, set 4701 The Sorting Hat with Harry Potter and Professor Quirrell/Lord Voldemort minifigures (US/UK), launched 1 September 2001.",
+    "maker": "LEGO",
+    "toyLine": "LEGO Harry Potter",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: the first licensed Harry Potter items were Mattel's board games (e.g. Mystery at Hogwarts) in 2000, but board games fall outside the site's toy definition (figure/doll/plush/playset/model). For toys that depict a character, LEGO's wave 1 launched 1 September 2001 (Wikipedia), while Mattel — holder of the main toy license announced February 2000 — launched its Harry Potter toys in the UK on 1 October 2001 at Hamleys (BBC Newsround), so LEGO appears to have reached retail first; ordering within autumn 2001 across markets is not fully documented. Region marked US because LEGO's wave 1 shipped in the US and UK simultaneously; set 4701 is the first-numbered set of the wave and includes the Harry Potter minifigure.",
+    "noteKind": ""
+  },
+  {
+    "id": "naruto-uzumaki-bandai-naruto-swing-2003",
+    "franchise": "Naruto",
+    "character": "Naruto Uzumaki",
+    "year": 2003,
+    "toyInfo": "Naruto Uzumaki ball-chain keyholder figure from NARUTO Swing (ナルトスイング), Bandai Gashapon, Japan market, late January 2003 release, ¥200 capsule.",
+    "maker": "Bandai",
+    "toyLine": "Naruto Swing (Gashapon)",
+    "region": "JP",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "Open questions: (1) Bandai's own catalog shows Naruto's gashapon debut was actually the Ninja Registration metal plates (忍者登録書プレート), late December 2002 — arguably the earliest licensed Naruto toy, but they are wearable metal plates rather than figures; this entry uses the first figure line. (2) The Naruto Figures Fandom wiki claims the Real Collection gashapon series released in 2002, but Bandai's official Gashapon site dates Real Collection to late March 2003, so the 2002 claim appears wrong. (3) Any non-capsule Naruto toys (plush, model kits) from 2002 were not found; presence cannot be ruled out."
   },
   {
     "id": "ben-tennyson-bandai-2006",
@@ -161,12 +732,55 @@
     "region": "US",
     "rawPriceUsd": "—",
     "priceBasis": "none",
+    "image": "ben-tennyson-bandai-2006.jpg",
+    "noToyReason": "",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "",
+    "noteKind": "info"
+  },
+  {
+    "id": "paw-patrol-spin-master-launch-line-2014",
+    "franchise": "PAW Patrol",
+    "character": "Ryder and the rescue pups (Chase, Marshall, Skye, Rubble, Rocky, Zuma)",
+    "year": 2014,
+    "toyInfo": "Spin Master's debut PAW Patrol toy line of figures, plush, and vehicles for Ryder and the six rescue pups, launched at Toys R Us (Canada stores and toysrus.com online) on May 18, 2014, with wide US retail from June 22, 2014.",
+    "maker": "Spin Master",
+    "toyLine": "PAW Patrol launch line",
+    "region": "US",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
     "image": "",
     "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
     "mediaRank": null,
     "revenueBillions": null,
-    "categories": ["rookies"],
-    "note": "",
+    "categories": [
+      "rookies"
+    ],
+    "note": "PAW Patrol premiered on Nickelodeon US in August 2013, but the first retail toys followed in May-June 2014. Toys R Us was exclusive through June 2014. First release spanned Canada and US online; earliest proven retail date is May 18, 2014 in Canada plus toysrus.com.",
     "noteKind": "info"
+  },
+  {
+    "id": "bluey-moose-toys-plush-2019",
+    "franchise": "Bluey",
+    "character": "Bluey",
+    "year": 2019,
+    "toyInfo": "Moose Toys' first Bluey plush toy range, launched in Australian stores in November 2019 in time for Christmas 2019, ahead of the line's later rollout to the US and other regions.",
+    "maker": "Moose Toys",
+    "toyLine": "Bluey (Moose Toys plush range)",
+    "region": "AU",
+    "rawPriceUsd": "—",
+    "priceBasis": "none",
+    "image": "",
+    "noToyReason": "No photograph yet — the entry ships now, and the photograph follows once the toy is sourced and shot.",
+    "mediaRank": null,
+    "revenueBillions": null,
+    "categories": [
+      "rookies"
+    ],
+    "note": "The earliest proven licensed Bluey toy is Moose Toys' plush in Australian retail in November 2019 (Moose was named global master toy partner in 2019, excluding Asia); the US launch of the same line came later (Moose announced Target/Walmart/Amazon dates, commonly reported as summer 2021, later than initially planned). Open question: whether any licensed Bluey item, e.g. a promotional or early-2019 item, preceded the November 2019 plush has not been ruled out from the sources gathered."
   }
 ]
