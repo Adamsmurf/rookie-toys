@@ -121,8 +121,8 @@ export function Hero() {
       onBlur={() => setPaused(false)}
     >
       <h1 className="hero-title">
-        The first licensed toy a character ever had — and it is rarely the one
-        you would guess.
+        The first time a character was made real — a toy you could hold. The
+        world you loved, made physical.
       </h1>
 
       {/* The frame the five toys share. With no photographs yet, each slide
